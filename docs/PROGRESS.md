@@ -29,6 +29,7 @@
 - [x] Requirement: pros/cons for every Settings option (VN11)
 - [x] Architecture & patterns guide drafted (docs/ARCHITECTURE.md)
 - [ ] Confirm architecture choices (MVVM + Clean, modules, tech stack)
+- [x] Requirements: never lose a recording (O36), copy-to-clipboard option (O37) (VN12)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -44,7 +45,12 @@
 
 ### Phase 2 — Personal MVP (Android, sideloaded)
 - [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
+- [ ] 🔴 Crash-safe recording: stream audio to disk, history entry on start, foreground service, shutdown handling
+- [ ] 🔴 Recovery on restart + Failed/Retry + auto-retry when online
+- [ ] Long recordings: chunk for provider limits
 - [ ] Record → AI provider (user's own key) → text
+- [ ] Copy-to-clipboard option
+- [ ] Reliability tests (kill app, airplane mode, reboot, 10-min recording)
 - [ ] Settings: provider choice + API key entry + guide
 - [ ] Insert text into the focused field
 - [ ] English + Urdu
@@ -65,6 +71,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-07 | VN12: Top-priority requirement — never lose a recording (save while recording, recover, retry). Copy-to-clipboard setting. |
 | 2026-12-07 | VN11: Requirement added: Settings explain pros/cons of every option. Architecture & design-patterns guide written (ARCHITECTURE.md). |
 | 2026-12-07 | VN10: GPL-3.0; own keys; cloud/on-device as a Settings option; history default 10; no cloud. Requirements essentially complete. |
 | 2026-12-07 | VN9: Recording gesture — tap/tap and hold-to-talk both available in Settings. |

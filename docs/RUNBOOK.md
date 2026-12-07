@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN11)
+> Last updated: 2026-12-07 (after VN12)
 
 ---
 
@@ -47,6 +47,8 @@
 | O33 | Default history size: **10** | VN10 |
 | O34 | **No cloud** for user data: no backup/sync, no accounts. History stays on the phone only | VN10 |
 | O35 | **Every Settings option shows its pros and cons** in plain language ("What happens if I choose this?"), e.g. privacy, cost, speed, accuracy, limits | VN11 |
+| O36 | 🔴 **NEVER lose a voice recording.** Whatever happens (app crash, no internet, AI error, phone switched off, battery dies), the audio recorded so far is saved and can be transcribed later. **Top-priority requirement** | VN12 |
+| O37 | Setting: **copy the latest transcript to the clipboard** (on/off), in addition to inserting it | VN12 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -75,6 +77,7 @@ One mic button. The AI decides the mode from what was said; the user never has t
 |---------|---------|---------|
 | Insert behaviour | Auto-insert / Review before inserting | **Auto-insert** |
 | Recording gesture | Tap to start, tap to stop / Hold to talk | _proposed: Tap/tap_ |
+| Copy to clipboard | Also copy the latest transcript to the clipboard: On / Off (O37) | _proposed: On_ |
 | Save history | On / Off | **On** (audio + text) |
 | What to save | Audio + transcript / Transcript only | **Audio + transcript** |
 | History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
@@ -99,12 +102,35 @@ The same treatment applies to the other settings, e.g.:
 - **Tap vs Hold:** hands-free for long messages vs quick, no accidental long recordings.
 - **History size:** more items = more storage used by audio.
 - **Save audio:** replay/share later vs less storage and more privacy.
+- **Copy to clipboard:** 👍 a backup copy you can paste anywhere, even if inserting fails. 👎 replaces whatever you had copied before; other apps (e.g. your keyboard's clipboard history) can see it; Android shows a small "copied" popup.
 
 ### History screen (VN4)
 - List of past items: date/time, transcript, ▶ play the original recording.
 - For each item: **copy text**, **copy/share the voice recording** (as an audio file, e.g. to WhatsApp, Drive), insert again, delete.
 - Lowering the limit (e.g. 50 → 5) deletes the oldest extra items straight away; the app asks to confirm first.
 - For "Hey bot" items, keep both what was said (raw transcript) and the final AI-written message.
+
+## 2b. Reliability: never lose a recording (O36, VN12) 🔴
+
+**Rule:** once you start speaking, your audio is safe. A failed transcription is never allowed to take the recording with it.
+
+### How we guarantee it
+1. **Write to storage while recording, not at the end.** Audio is saved to the phone's storage continuously in small pieces (every ~1 second) and flushed to disk. If anything dies mid-recording, everything up to that moment is already saved.
+2. **Create the history entry first.** The moment recording starts, an entry is created with status **"Recording"**. It is updated as it moves along: Recording → Saved → Transcribing → Done (or Failed).
+3. **Keep recording in the background.** A foreground service (with the usual notification) so Android doesn't kill the recording if you switch apps or the screen turns off.
+4. **Phone shutting down / battery about to die.** The app listens for Android's "shutting down" and "battery low" signals and closes the audio file properly. On a sudden power cut with no warning, at most the last ~1 second may be lost; everything before it is on disk.
+5. **Recovery on next start.** When the app (or phone) starts again, it scans for unfinished recordings, repairs the audio file and shows them as **"Recovered, not transcribed yet"** with a **Transcribe** button.
+6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept, with **Retry**. Optional automatic retry when internet comes back.
+7. **Long recordings work.** A 5-minute (or longer) recording is split into chunks for the AI provider if it is above the provider's file-size limit, then the text is joined back together.
+8. **History limit never deletes unfinished work.** The FIFO limit (default 10) only removes **completed** items. Recordings that are Saved/Failed/Recovered stay until transcribed or deleted by you.
+9. **Insert fails? Text is still safe.** If the text field closed or insertion failed, the transcript stays in History (and on the clipboard if O37 is on).
+
+### Testing it (must pass before release)
+- Kill the app mid-recording → audio recovered.
+- Airplane mode during transcription → Failed + Retry works.
+- Reboot the phone mid-recording → audio recovered.
+- 5- and 10-minute recordings transcribe fully.
+- Fill history past the limit while an item is Failed → Failed item is kept.
 
 ## 3. Architecture (draft)
 
@@ -404,6 +430,8 @@ Safety measures built into the backend:
 | 2026-12-07 | Recording gesture: tap/tap and hold-to-talk, chosen in Settings | VN9 |
 | 2026-12-07 | GPL-3.0; BYOK; cloud/on-device as provider option; history default 10; no cloud backup/accounts | VN10 |
 | 2026-12-07 | Settings show pros/cons for every option | VN11 |
+| 2026-12-07 | Never lose a recording: write-while-recording, recovery on restart, retry; FIFO never deletes unfinished items | VN12 |
+| 2026-12-07 | Copy-to-clipboard setting | VN12 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
 | 2026-12-07 | _Proposed (paid option only):_ Haiku 5.5 for Dictate formatting, Sonnet 5.5 for "Hey bot" | Cost: formatting is simple; instructions need a smarter model |
@@ -425,3 +453,5 @@ Safety measures built into the backend:
 14. ~~BYOK?~~ → Yes (VN10)
 15. ~~On-device?~~ → User option in Settings (VN10)
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
+17. Copy to clipboard: default On or Off?
+18. Automatic retry of failed transcriptions when internet returns: on by default?

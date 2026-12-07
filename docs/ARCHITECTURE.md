@@ -94,7 +94,9 @@ Data flows one way only, so the screen can never get "out of sync".
 |---------|---------------|--------------------|
 | **Strategy / Adapter** ⭐ | Several interchangeable implementations behind one interface | `SpeechProvider` + `TextAiProvider` interfaces; Groq, Gemini, On-device, paid ones are plug-ins. Adding a provider = adding one class |
 | **Repository** | One place that hides where data lives | `HistoryRepository` (DB + audio files, FIFO limit), `SettingsRepository`, `KeyRepository` |
-| **State machine** | The app can only be in defined states, with allowed moves between them | Recording flow: `Idle → Recording → Transcribing → Formatting → (Review) → Inserting → Done / Error` |
+| **State machine** | The app can only be in defined states, with allowed moves between them | Recording flow: `Idle → Recording → Saved → Transcribing → Formatting → (Review) → Inserting → Done`; any failure → `Failed (audio kept, retry)`; after a crash → `Recovered` |
+| **Write-ahead / save-first** 🔴 | Save data to storage *before* doing anything risky with it | Audio streamed to disk in ~1 s chunks while recording; history entry created when recording starts (O36) |
+| **Background job queue** | Work that must finish eventually, even after restarts | Android WorkManager retries failed transcriptions when internet returns |
 | **Dependency Injection (DI)** | Parts receive what they need instead of creating it, so they're easy to swap and test | **Koin** (works with Kotlin Multiplatform) |
 | **Observer (reactive streams)** | Parts "subscribe" to data and update automatically | Kotlin **Flow**: settings changes, history list, recording state |
 | **Use case** | One class = one app action | `ProcessRecordingUseCase`, `DetectHeyBotUseCase`, `TrimHistoryUseCase` |
@@ -105,8 +107,9 @@ Data flows one way only, so the screen can never get "out of sync".
 Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (domain)
    → SpeechProvider [Groq | Gemini | On-device]  (data, Strategy)
    → "Hey bot"? → TextAiProvider: format / follow instruction
-   → HistoryRepository.save(audio + text)  → FIFO trim to limit (default 10)
-   → Review screen (if enabled) → AccessibilityService inserts text
+   (audio already saved to disk + history entry created when recording started)
+   → HistoryRepository.update(text, status=Done) → FIFO trim (completed items only, default 10)
+   → Review screen (if enabled) → AccessibilityService inserts text → copy to clipboard (if enabled)
 ```
 
 ---
@@ -122,6 +125,7 @@ Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (
 | Networking | Ktor client | Works on Android + iOS |
 | Local database | Room (KMP) or SQLDelight | History items |
 | Settings | DataStore | |
+| Background retries | WorkManager | Retry failed transcriptions (O36) |
 | API keys | Android Keystore (encrypted) | Never leaves the phone |
 | DI | Koin | |
 | On-device speech | whisper.cpp (via JNI) or sherpa-onnx | Optional provider |
