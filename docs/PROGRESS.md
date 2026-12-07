@@ -1,0 +1,74 @@
+# Voice App — Progress Tracker (Done / To Do)
+
+## ✅ Done
+- [x] 2026-12-07 — Project kicked off; created RUNBOOK.md and PROGRESS.md
+- [x] 2026-12-07 — Core objective captured (VN2): floating mic → AI transcription → auto-paste; English + Urdu; scalable for other users
+- [x] 2026-12-07 — VN3: modes (Dictate default + Instruction), Urdu script rule, no chat reading, review as a setting
+- [x] 2026-12-07 — First architecture draft: overlay vs keyboard approaches, iOS limitations, KMP proposal, STT/LLM pipeline, backend
+
+## 🔄 In progress
+- [ ] Requirements essentially complete → next: STT bake-off with real voice samples
+
+## 📋 To do
+### Phase 0 — Requirements & architecture (current)
+- [x] Confirm modes → Dictate + Instruction
+- [x] Confirm Urdu output format → Urdu script
+- [x] Confirm auto-insert → yes
+- [x] Instruction trigger → "Hey bot"
+- [x] Settings + history requirements (VN4)
+- [x] History as FIFO queue; audio + transcript copyable (VN5)
+- [x] First cost estimate (RUNBOOK §5)
+- [x] Mixed-language rule + bubble-first decision (VN6)
+- [x] Monetization options drafted → **deferred** (VN7)
+- [x] Free/open-source plan drafted (RUNBOOK §5)
+- [x] Reference apps reviewed: doodoo, LumeVoice (RUNBOOK §4b)
+- [x] License → GPL-3.0 (VN10)
+- [x] Recording gesture → both, as a setting (VN9)
+- [x] BYOK confirmed; Groq default; on-device as option (VN10)
+- [x] History default 10; no cloud backup/accounts (VN10)
+- [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
+- [ ] Write Accessibility disclosure / privacy text
+- [x] Overlay vs keyboard → bubble first, keyboard later
+- [ ] Confirm framework (Kotlin + KMP proposed)
+- [x] Backend → none for now (BYOK, VN7)
+- [ ] STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper on real Urdu/English/mixed samples
+- [ ] Sketch screens: onboarding & permissions, settings, bubble, recording state
+- [ ] Final architecture sign-off
+
+### Phase 1 — Setup
+- [ ] Create **public** GitHub repo with license (move these docs there)
+- [ ] Scaffold Android project + backend; CI
+
+### Phase 2 — Personal MVP (Android, sideloaded)
+- [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
+- [ ] Record → AI provider (user's own key) → text
+- [ ] Settings: provider choice + API key entry + guide
+- [ ] Insert text into the focused field
+- [ ] English + Urdu
+- [ ] Dictate + Instruction modes
+- [ ] Settings screen: insert behaviour, history on/off + size, language, Roman Urdu
+- [ ] History screen: play audio, copy text, copy/share audio, re-insert, delete; FIFO queue removes oldest beyond limit
+
+### Phase 3 — Friends release (open source)
+- [ ] APK on GitHub Releases; install + key-setup guide
+- [ ] Keyboard (IME) version as an option
+- [ ] On-device (offline) provider
+- [ ] _Maybe later:_ F-Droid / Play Store; monetization only if ever wanted
+
+### Phase 4 — iOS
+- [ ] Keyboard extension + main-app recording flow
+
+## 🗒️ Session log
+| Date | What happened |
+|------|---------------|
+| 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-07 | VN10: GPL-3.0; own keys; cloud/on-device as a Settings option; history default 10; no cloud. Requirements essentially complete. |
+| 2026-12-07 | VN9: Recording gesture — tap/tap and hold-to-talk both available in Settings. |
+| 2026-12-07 | VN8: Shared doodoo and LumeVoice (Play Store) as inspiration: same core idea (floating tile, Accessibility, Groq Whisper/Soniox, BYOK). Ideas adopted; our extras listed. |
+| 2026-12-07 | VN7: Monetization deferred; open source, free, no paywall; me + friends first. Free AI options researched (Groq, Gemini, on-device); BYOK, no backend → $0. |
+| 2026-12-07 | VN6: Mixed speech keeps English words in English and Urdu in Urdu (new line on language switch); bubble first, keyboard as option; monetization & AI budget discussion started. |
+| 2026-12-07 | VN5: History = FIFO queue (e.g. keep 5, 6th removes oldest); audio + transcript copyable. Costing drafted. |
+| 2026-12-07 | VN4: Settings screen (auto-insert default, review optional); history stores audio + transcript, size set by user. |
+| 2026-12-07 | Follow-up: auto-insert confirmed; "Hey bot" is the instruction trigger. |
+| 2026-12-07 | VN3: Both modes confirmed (as-is default, AI follows spoken instructions incl. research); Urdu script default, Roman only on request; no chat reading; review = setting. |
+| 2026-12-07 | VN2: Named "Voice App"; core objective (floating mic, AI transcription, auto-paste); EN + UR; scalable. Architecture drafted. |

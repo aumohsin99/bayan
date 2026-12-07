@@ -1,0 +1,406 @@
+# Voice App — Runbook (Objectives & Architecture)
+
+> The single source of truth for **what** we are building and **how**.
+> Status: **Requirements gathering**. No code yet.
+> Last updated: 2026-12-07 (after VN10)
+
+---
+
+## 1. Core Objectives (never forget)
+
+**Vision in one line:** From any app on the phone (WhatsApp etc.), tap a mic button wherever a keyboard opens, speak, and get accurate AI-written text pasted straight into that text field. No more going back and forth with ChatGPT.
+
+| # | Objective | Source |
+|---|-----------|--------|
+| O1 | Android first | VN1 |
+| O2 | Can be extended to iOS later without a rewrite | VN1 |
+| O3 | **Name: "Voice App"** (working name) | VN2 |
+| O4 | A mic button appears **on top of other apps whenever a keyboard/text field is open** | VN2 |
+| O5 | Tap → record voice → send to an **AI model** → text comes back | VN2 |
+| O6 | The text is **pasted automatically** into the text field that is open | VN2 |
+| O7 | Much better quality than Google/Samsung voice typing (proper pronunciation, punctuation, spelling) | VN2 |
+| O8 | Replaces the "explain context to ChatGPT → copy reply → paste back" routine | VN2 |
+| O9 | Languages: **English + Urdu minimum**; built so more languages can be added | VN2 |
+| O10 | Personal use first, **other users later** → must be scalable and reliable | VN2 |
+| O11 | **Primary purpose: write what the user says, properly formatted** (punctuation, commas, grammar fixed). Default = as-is | VN3 |
+| O12 | If the user gives the AI an instruction while speaking ("hey AI, instead do this…"), the AI follows it: rewrites, composes or researches | VN3 |
+| O13 | Output script follows the language: English → English, Urdu → **Urdu script**. Roman Urdu **only when explicitly asked** | VN3 |
+| O14 | The app does **not** read chats or screen content. Out of scope | VN3 |
+| O15 | "Review before inserting" is a **user setting** (on/off) | VN3 |
+| O16 | **Auto-insert confirmed:** text goes into the open text field automatically | Follow-up |
+| O17 | Instruction mode is triggered by saying **"Hey bot"** | Follow-up |
+| O18 | The app has a **Settings screen** where users configure behaviour themselves | VN4 |
+| O19 | **Auto-insert is the default**; users can switch on "review before inserting" | VN4 |
+| O20 | **History:** by default the app stores **both the voice recording and its transcription** | VN4 |
+| O21 | **How many** recordings and transcripts are kept is **configurable by the user** | VN4 |
+| O22 | History works as a **queue (FIFO)**: limit = 5 → the 6th item deletes the oldest | VN5 |
+| O23 | Both the **voice recording and the transcript can be copied/shared** from the app | VN5 |
+| O24 | **Mixed speech:** English words stay in English letters, Urdu words in Urdu script; language switches can go on a new line for readability | VN6 |
+| O25 | **Floating bubble is the main experience**; keyboard version as an extra option (build both, bubble first) | VN6 |
+| O26 | **Build first, monetize never/maybe later.** Audience: me + a few friends | VN7 |
+| O27 | **Open source**, free, no paywall, no gatekeeping | VN7 |
+| O28 | Prefer **free tools/services** for the AI part | VN7 |
+| O29 | Recording gesture is a setting: **tap to start/tap to stop** or **hold to talk** | VN9 |
+| O30 | License: **GPL-3.0** (copies must stay open source) | VN10 |
+| O31 | **Bring your own key** confirmed: each user/friend uses their own free key | VN10 |
+| O32 | Cloud vs on-device (offline) AI is a **user option** in Settings | VN10 |
+| O33 | Default history size: **10** | VN10 |
+| O34 | **No cloud** for user data: no backup/sync, no accounts. History stays on the phone only | VN10 |
+
+### The problem today (user story)
+1. Someone messages me on WhatsApp.
+2. I open ChatGPT, explain who I'm talking to and what I want to say.
+3. ChatGPT writes the reply; I copy it, switch back and paste it.
+4. Built-in voice typing is too poor to skip this.
+
+**With Voice App:** in WhatsApp → tap the floating mic → speak → polished text appears in the box → send.
+
+## 2. Modes (confirmed in VN3)
+One mic button. The AI decides the mode from what was said; the user never has to pick it.
+
+| Mode | When | What happens | Example |
+|------|------|--------------|---------|
+| **Dictate (default)** | Normal speech | Text exactly as spoken, cleaned up: punctuation, commas, grammar, fillers ("umm") removed. No change in meaning | Said: "haan main kal paanch baje aa jaunga" → "ہاں، میں کل پانچ بجے آ جاؤں گا۔" |
+| **Instruction** | User starts with **"Hey bot"** ("Hey bot, write this more formally", "Hey bot, find out … and reply") | AI follows the instruction: rewrite, compose, translate, or do a little research, then writes the message | "Hey bot, tell him politely I can't come today and suggest Friday" → full polite message |
+
+- ❌ No reading of chats or the screen (O14).
+- Research needs an LLM with web search. Only used in Instruction mode.
+- Trigger = **"Hey bot"** (confirmed). Without it → always Dictate.
+- Open: must "Hey bot" be at the start, or can it appear anywhere ("…, hey bot make it formal")? Proposed: anywhere, applied to the whole message.
+- Possible pitfall: speech-to-text may mishear it as "hey bought" / "a bot"; the LLM step should tolerate near-matches.
+
+### Settings screen (confirmed VN4)
+| Setting | Options | Default |
+|---------|---------|---------|
+| Insert behaviour | Auto-insert / Review before inserting | **Auto-insert** |
+| Recording gesture | Tap to start, tap to stop / Hold to talk | _proposed: Tap/tap_ |
+| Save history | On / Off | **On** (audio + text) |
+| What to save | Audio + transcript / Transcript only | **Audio + transcript** |
+| History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
+| AI provider | Groq (cloud, free key) / Gemini (cloud, free key) / On-device (offline, private) / paid providers | **Groq** |
+| API key | Per provider, stored encrypted on the phone | — |
+| Language | Auto-detect / English / Urdu | Auto-detect |
+| Roman Urdu output | On / Off | Off |
+| Clear history | Button | — |
+
+### History screen (VN4)
+- List of past items: date/time, transcript, ▶ play the original recording.
+- For each item: **copy text**, **copy/share the voice recording** (as an audio file, e.g. to WhatsApp, Drive), insert again, delete.
+- Lowering the limit (e.g. 50 → 5) deletes the oldest extra items straight away; the app asks to confirm first.
+- For "Hey bot" items, keep both what was said (raw transcript) and the final AI-written message.
+
+## 3. Architecture (draft)
+
+### 3.1 How the mic appears over other apps (Android)
+| Approach | How | Pros | Cons |
+|----------|-----|------|------|
+| **A. Floating bubble + Accessibility Service** | Accessibility notices when a text field is focused → show a floating mic bubble (overlay permission) → insert text directly into the field | Works with *any* keyboard; exactly the experience described | Google Play is strict about Accessibility use for non-disability features (needs a declaration, may be rejected); user must grant two special permissions |
+| **B. Custom keyboard (IME) with a big mic key** | Voice App is a keyboard the user switches to | Official, Play-friendly, text insertion is reliable, same idea works on iOS | User has to switch keyboards (or use it as main keyboard) |
+| **C. Both** — **chosen (VN6)** | **Bubble first** (main experience). Keyboard added later as an option; also the fallback if Play Store rejects the bubble's Accessibility use, and the base for iOS | Covers both phases | More work |
+
+### 3.2 iOS reality check ⚠️
+- iOS does **not** allow floating bubbles over other apps or Accessibility-style text insertion.
+- The only route is a **custom keyboard extension**, and keyboard extensions **cannot use the microphone**. The usual workaround: the mic key briefly opens the main Voice App to record, then you swipe back and the text is inserted.
+- So: the iOS version will be a keyboard-based experience, not identical to Android. This is why approach B matters long term.
+
+### 3.3 Framework — revised recommendation
+Since the core is deeply native (overlay, accessibility, keyboard), a generic cross-platform UI framework would not help much.
+- **Recommended: Kotlin + Kotlin Multiplatform (KMP).**
+  - Android overlay/keyboard/accessibility in native Kotlin.
+  - Shared logic (API client, settings, history, language handling) in KMP, which can be reused on iOS.
+  - iOS keyboard extension in Swift later, calling the shared KMP code.
+  - Settings/onboarding screens: Jetpack Compose (Compose Multiplatform can share them with iOS).
+- Flutter / React Native would still need large native parts for the core feature → not worth it here.
+
+### 3.4 Speech + AI pipeline
+```
+Mic → record audio (on device) → upload to backend
+     → Speech-to-text (STT) model
+     → LLM step: Dictate = format/punctuate/fix grammar only;
+                 Instruction = follow the user's instruction (optional web search)
+     → text back to phone → inserted into the text field
+```
+- **STT candidates (must handle Urdu, English and mixed Urdu-English):** free first (VN7): Groq Whisper large-v3, Gemini, on-device Whisper. Paid optional: OpenAI, ElevenLabs, Deepgram. → Run a test with real voice samples before choosing.
+- **LLM for polishing/composing:** free open models on Groq / Gemini free by default; Claude / GPT optional — pluggable.
+- Keep the providers swappable behind one interface (no lock-in; easy to add languages).
+- Target: under ~2–3 seconds from end of speech to text appearing.
+
+### 3.5 Backend
+> **Updated VN7:** no backend for now — BYOK, phone talks to the AI provider directly (§5.3). The text below applies only if we later run a shared service.
+
+- **Why a backend (future):** API keys must never be stored in the app; it lets us add users, limits and billing later.
+- Light/serverless to start: e.g. Supabase or Firebase (auth + DB) + a serverless function that calls STT/LLM.
+- Later: user accounts, usage quotas, subscription billing, monitoring, rate limiting.
+- **Privacy:** the server does **not** keep audio; it is deleted right after transcription. History (audio + text, O20) is stored **on the phone only** (local database + app-private files), so the user controls it. A clear privacy policy is needed before other users join.
+- **No cloud backup/sync, no accounts (VN10).** History lives only on the phone.
+
+### 3.6 App layers (Android)
+```
+Overlay bubble / Keyboard (IME) / Accessibility service   ← entry points
+            ↓
+Recorder + insertion service
+            ↓
+Shared core (KMP): API client, settings, history (local DB + audio files), languages
+            ↓
+AI provider (Groq / Gemini / on-device / paid) — called directly with user's own key
+```
+
+## 4. Language support (confirmed in VN3)
+- v1: English, Urdu. More languages later via config, not code changes.
+- English speech → English text. Urdu speech → **Urdu script (اردو)**.
+- Roman Urdu only when explicitly asked (spoken instruction or a setting).
+- Translation (e.g. speak Urdu, get English) only via Instruction mode ("Hey bot, write this in English").
+- **Mixed sentences (VN6):** English words stay in English letters, Urdu words in Urdu script.
+  - Example: "kal meeting office mein hai" → "کل meeting office میں ہے۔"
+  - When a longer part switches language (a full English sentence inside Urdu), start it on a **new line**. Urdu runs right-to-left and English left-to-right, so mixing long stretches on one line displays badly.
+  - To confirm: short English words stay inline (as in the example), and only full sentences go on a new line?
+- If Roman Urdu is requested, the whole message is Roman Urdu + English.
+
+## 4b. Reference apps (inspiration, VN8)
+
+### 4b.1 doodoo
+Play Store: com.zaynikhlaq.dodostt. Updated Nov 30, 2026; 10+ downloads. Its listing describes almost exactly our core idea, which proves the approach works.
+
+**What it does (from its listing):**
+- "A button, not a keyboard": keeps your normal keyboard and floats a **small tile** on the screen.
+- **Tap → talk → tap again** → the text is typed where the cursor is.
+- Tile can be **dragged up/down either screen edge**.
+- Speech-to-text: **Whisper large-v3 via Groq**, or **Soniox real-time** (text ready almost as you finish speaking).
+- **Bring your own API key**; no account, no ads, no analytics.
+- Uses Android **Accessibility only** to show the button while typing and to type the text. Doesn't read what you type, keeps no screen content.
+- It is **on the Play Store** with this Accessibility use → a Play release of our bubble is realistic (with the same clear declaration).
+
+**Confirms our choices:** floating bubble + Accessibility (O4, O25), Groq Whisper default (§5.1), BYOK, no backend (§5.2–5.3).
+
+**What we take as ideas:**
+- Small, draggable **edge tile** that appears only while a text field is focused.
+- **Tap to start / tap to stop** recording (maybe also hold-to-talk as an option).
+- Add **Soniox** as an optional provider (real-time, strong Urdu claims; paid, needs own key).
+- A short, honest privacy statement on the Accessibility permission screen.
+
+**What Voice App adds on top:**
+| Voice App feature | doodoo (per listing) |
+|-------------------|----------------------|
+| AI formatting: punctuation, grammar, filler removal (O11) | Raw transcript |
+| "Hey bot" instructions: rewrite / compose / research (O12, O17) | — |
+| Urdu-script rules, mixed-language handling, Roman Urdu on request (O13, O24) | Not mentioned |
+| History with audio + transcript, FIFO size, copy/share (O20–O23) | Keeps no record |
+| Review-before-insert option (O19) | — |
+| Open source (O27) | Not stated |
+
+_Inspiration only: we build our own design, name and code; nothing copied from either app's branding or assets._
+
+### 4b.2 LumeVoice: AI Voice-to-Text
+Play Store: com.lume.voiceapp. Updated Nov 11, 2026; 100+ downloads; rated 5.0. "AI dictation that turns speech into perfect text" in any app.
+
+**What it does (from its listing):**
+- Works system-wide (WhatsApp, Gmail, Slack, Notion…) via **Android Accessibility**: detects focused text fields, inserts the text.
+- **AI editing layer** (closest to our Dictate mode, O11):
+  - Removes fillers ("um", "like", "you know") and stutters.
+  - **Handles self-corrections:** "Let's meet at 5, wait, actually 6 PM" → "Let's meet at 6 PM."
+  - Auto punctuation, capitals and **paragraph breaks**; no need to say "comma".
+- Detailed **Accessibility disclosure** in the listing: why it's needed (Android has no other way to detect text fields in other apps), the exact purposes, not collecting data, off by default. → A good model for our own disclosure screen and any future Play listing.
+- Processes audio on its own servers (no BYOK mentioned); Urdu and pricing not mentioned.
+
+**Ideas we adopt:**
+- **Self-correction rule** in the Dictate prompt: keep only the final version when the speaker corrects themselves.
+- Paragraph breaks for long dictation.
+- A clear, plain-language Accessibility disclosure (onboarding screen + README).
+
+### 4b.3 Where Voice App sits
+| | doodoo | LumeVoice | **Voice App** |
+|---|---|---|---|
+| Floating button + Accessibility | ✅ | ✅ | ✅ |
+| AI cleanup (fillers, punctuation, self-corrections) | ❌ raw | ✅ | ✅ |
+| Spoken instructions ("Hey bot") | ❌ | ❌ | ✅ |
+| Urdu script + mixed Urdu/English rules | ? | ? | ✅ |
+| History with audio, FIFO, copy/share | ❌ | ? | ✅ |
+| Bring your own (free) key, no account | ✅ | ❌ | ✅ |
+| Open source, free | ? | ? | ✅ |
+
+
+## 5. Free / Open-Source Setup (VN7 — current plan)
+
+Monetization is **deferred**. Goal: **$0 running cost** for me and a few friends.
+
+### 5.1 Free AI options
+| Option | What it is | Cost | Urdu quality | Privacy | Limits |
+|--------|-----------|------|--------------|---------|--------|
+| **A. Groq free tier** — _recommended default_ | Open-source **Whisper large-v3** (speech → text) + free open LLMs for formatting / "Hey bot", via a free API key | $0, no card | Good (Whisper large-v3 is among the best open models for Urdu) | Audio sent to Groq | ~20 requests/min, ~2,000/day per key: plenty for one person |
+| **B. Google Gemini free tier** | One call: audio in → formatted text out | $0 | Good | ⚠️ Free tier data **may be used by Google to improve products** | Daily caps, can change |
+| **C. On-device Whisper** (whisper.cpp / sherpa-onnx) | Open-source model runs **on the phone**, offline | $0 forever | OK–weak on small models; large models too slow/heavy for phones → must test | 🔒 Best: nothing leaves the phone | Battery, storage (~75 MB–1.5 GB model), slower |
+| D. Paid (OpenAI, Claude, **Soniox real-time**, etc.) | Optional, for anyone who wants top quality / instant results | Pay-as-you-go | Best | Not used for training | — |
+
+**Plan:** the app supports several **"AI providers"** chosen in Settings. Default = Groq; Gemini and on-device as alternatives; paid ones optional later.
+
+### 5.2 Bring your own key (BYOK)
+- The app ships with **no API key**. Each person creates their own **free** Groq (or Gemini) key in ~2 minutes and pastes it in Settings (with a short guide in the app).
+- Each friend gets their own free limits; nobody pays, nobody shares limits.
+- Keys are stored encrypted on the phone (Android Keystore).
+
+### 5.3 No backend needed (for now)
+- Phone → AI provider directly. No server to build, host or pay for.
+- A backend only comes back if we ever offer a shared service (no-setup login, monetization). Architecture keeps that door open (provider interface).
+
+### 5.4 "Hey bot" research on free tiers
+- Rewriting/composing works on free LLMs.
+- Web research may be limited on free tiers (Gemini free has Google Search grounding with daily caps; Groq models vary). → Test; fall back to "compose without research" if unavailable.
+
+### 5.5 Open source & distribution
+- Public **GitHub** repository from day one.
+- License: **GPL-3.0** (decided VN10). Anyone can use/modify, but copies must stay open source.
+- Distribution: **APK on GitHub Releases** (friends install directly; the Obtainium app can auto-update). Later maybe **F-Droid** (open-source app store). Play Store optional/never.
+- Bonus: no Play Store means no Accessibility-policy review for the bubble.
+
+### 5.6 Total cost
+| Item | Cost |
+|------|------|
+| AI (Groq/Gemini free tiers or on-device) | **$0** |
+| Backend | **$0** (none) |
+| GitHub repo + releases | **$0** |
+| Play Store / Apple | Not needed now |
+| **Total** | **$0** |
+
+## 5b. Paid costing & monetization (ARCHIVED — for the future only)
+
+_Kept for reference if the app ever becomes a public service. Not the current plan (VN7)._
+
+### Costing (estimate, Dec 2026)
+
+### 5b.1 Assumptions
+- Average voice message ≈ **20 seconds**.
+- Personal use ≈ **30 messages/day** → ~900/month.
+- ~10% of messages use "Hey bot" (instruction mode).
+
+### 5b.2 Price per message
+| Step | Service (candidate) | List price | Cost per message |
+|------|---------------------|------------|------------------|
+| Speech → text | OpenAI gpt-4o-transcribe | ~$0.006 / min | ~$0.002 |
+| | Cheaper options (gpt-4o-mini-transcribe, Deepgram, ElevenLabs Scribe) | ~$0.003–0.0045 / min | ~$0.001–0.0015 |
+| Dictate: formatting / grammar | Claude Haiku 5.5 | $0.10 in / $0.50 out per 1M tokens | ~$0.0002 (almost free) |
+| "Hey bot" instruction | Claude Sonnet 5.5 | $2 in / $10 out per 1M tokens | ~$0.005–0.01 |
+| "Hey bot" + web research | + web search (~$0.01 per search) | | ~$0.015–0.03 |
+
+**Typical Dictate message ≈ $0.002. Typical "Hey bot" message ≈ $0.01–0.03.**
+
+### 5b.3 Monthly running cost
+| Scenario | AI cost | Backend | Total / month |
+|----------|---------|---------|---------------|
+| **Just me** (900 msgs) | ~$2–4 | $0 (free tiers) | **~$2–5** |
+| 100 users (20 msgs/day each) | ~$200–250 | $0–25 | **~$225–275** |
+| 1,000 users | ~$2,000–2,500 | ~$25–100 | **~$2,100–2,600** |
+
+→ Roughly **$2–3 per active user per month** at normal usage; heavy users cost more → needs usage limits.
+
+### 5b.4 One-time / yearly fixed costs
+| Item | Cost | When |
+|------|------|------|
+| Google Play developer account | $25 one-time | Before Play Store release (not needed for personal APK) |
+| Apple developer account | $99 / year | iOS phase |
+| Domain (privacy policy page, website) | ~$10–15 / year | Before other users |
+| Backend (Supabase / Firebase) | Free tier → ~$25 / month | Paid tier when users grow |
+| Development | Your time (we build it together) | — |
+
+### 5b.5 Business model ideas (when opening to others)
+- **Free tier** (e.g. 15–30 min of voice / month) + **Pro subscription** (~$4.99–7.99 / month).
+- Google/Apple take **15%** of subscription revenue (small-business rate).
+- At ~$2–3 cost per active user, a $5–8 subscription leaves a healthy margin.
+- Per-user limits (minutes/day, "Hey bot" uses/day) protect against abuse.
+
+### 5b.6 Ways to cut cost later
+- Use the cheaper speech-to-text model if quality holds in the bake-off.
+- Skip the LLM step for very short messages, or run light formatting on the device.
+- On-device speech-to-text (free per use) — Urdu quality to be tested; likely weaker.
+- Compress audio before upload (smaller files, faster).
+
+### 5b.7 Monetization & AI budget (VN6 — deferred by VN7)
+
+**Key fact:** every voice message costs us money (AI fees), so a one-time purchase price doesn't work. Income has to recur, like the cost.
+
+**Cost per minute of speech** (the unit we'd sell in):
+- Dictate: ~$0.007 per minute of speech (speech-to-text + formatting).
+- "Hey bot": ~$0.01–0.03 per use.
+
+**Model options**
+| Option | How | Verdict |
+|--------|-----|---------|
+| Completely free | We pay all AI costs | ❌ Not sustainable beyond friends |
+| One-time purchase | Pay once, use forever | ❌ Costs keep running, income doesn't |
+| Ads | Show ads | ❌ Bad fit — the bubble runs inside other apps; ads there would annoy users, and Play policy forbids ads outside the app |
+| **Freemium + subscription** | Free monthly allowance, Pro subscription for more | ✅ **Recommended** |
+| Bring your own API key | Power users paste their own OpenAI/Claude key | Optional extra later |
+
+**Proposed plans (draft)**
+| Plan | Price | Allowance | Our worst-case AI cost |
+|------|-------|-----------|------------------------|
+| Free | $0 | 20 min of speech / month (~60 messages), 10 "Hey bot" | ~$0.25 |
+| Pro (global) | $4.99 / month or $39.99 / year | 300 min / month, 100 "Hey bot" | ~$3.60 (avg user ~$1.50–2) |
+| Pro (Pakistan, regional price) | ~Rs 599–799 / month | Same or slightly lower caps | Thin margin → use the cheaper speech-to-text model or lower caps |
+
+- 7-day free trial of Pro.
+- After Google's 15% cut, $4.99 → ~$4.24; with an average cost of ~$2 that's ~$2.2 margin per Pro user.
+- Payments: **Google Play Billing** (required for in-app subscriptions on Play). Supports local pricing and, in Pakistan, cards and mobile carrier billing (verify at launch). A subscription tool like RevenueCat simplifies this and the later iOS version.
+
+**AI budget & cost protection**
+| Phase | Budget |
+|-------|--------|
+| Development + speech-to-text bake-off | ~$10–20 one-time |
+| Personal use | ~$5/month; **hard spending cap $10/month** on the AI provider accounts |
+| Friends beta (~10–20 people, free) | ~$20–50/month, capped |
+| Public launch | Funded by subscriptions; spending alerts at 50% / 80% / 100% |
+
+Safety measures built into the backend:
+- Per-user quotas checked on the server before any AI call (not only in the app).
+- Max recording length (e.g. 2 minutes) per message.
+- Global kill switch / daily spend limit to stop runaway costs.
+- Usage dashboard: minutes, messages, cost per user.
+
+## 6. Environments & Release
+- dev / staging / prod.
+- Phase 1: personal APK (sideloaded).
+- Phase 2: friends via GitHub Releases (open source); maybe F-Droid.
+- Later/optional: Google Play; iOS via TestFlight → App Store (needs $99/yr Apple account).
+
+## 7. Decisions Log
+| Date | Decision | Reason |
+|------|----------|--------|
+| 2026-12-07 | Android first, iOS-ready architecture | VN1 |
+| 2026-12-07 | App name "Voice App" | VN2 |
+| 2026-12-07 | _Proposed:_ Kotlin + KMP instead of Flutter | Core features are native-only (overlay, IME, accessibility) |
+| 2026-12-07 | ~~Proposed: Backend proxy from day one~~ → replaced by BYOK, no backend (VN7) | Key security + multi-user later |
+| 2026-12-07 | Two modes: Dictate (default, as-is + formatting) and Instruction (AI follows spoken instruction) | VN3 |
+| 2026-12-07 | Urdu speech → Urdu script; Roman Urdu only on explicit request | VN3 |
+| 2026-12-07 | No chat/screen reading | VN3 |
+| 2026-12-07 | Review-before-insert is a user setting | VN3 |
+| 2026-12-07 | Auto-insert confirmed; "Hey bot" triggers Instruction mode | Follow-up |
+| 2026-12-07 | Settings screen; auto-insert default, review optional | VN4 |
+| 2026-12-07 | History stores audio + transcript by default; user picks how many to keep; stored on device | VN4 |
+| 2026-12-07 | History is a FIFO queue; audio + transcript both copyable | VN5 |
+| 2026-12-07 | Mixed speech keeps each word in its own language/script | VN6 |
+| 2026-12-07 | Bubble first, keyboard as additional option | VN6 |
+| 2026-12-07 | ~~Proposed: Freemium + subscription~~ → deferred | VN7 |
+| 2026-12-07 | Open source, free, no paywall; me + friends first | VN7 |
+| 2026-12-07 | _Proposed:_ Free AI providers (Groq default, Gemini, on-device), bring-your-own-key, no backend | $0 cost |
+| 2026-12-07 | doodoo app noted as reference; edge tile, tap-start/tap-stop, Soniox option adopted as ideas | VN8 |
+| 2026-12-07 | Recording gesture: tap/tap and hold-to-talk, chosen in Settings | VN9 |
+| 2026-12-07 | GPL-3.0; BYOK; cloud/on-device as provider option; history default 10; no cloud backup/accounts | VN10 |
+| 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
+| 2026-12-07 | _Proposed (paid option only):_ Haiku 5.5 for Dictate formatting, Sonnet 5.5 for "Hey bot" | Cost: formatting is simple; instructions need a smarter model |
+
+## 8. Open Questions
+1. ~~Dictate / Compose / both?~~ → Both (VN3)
+2. ~~Urdu script or Roman?~~ → Urdu script by default (VN3)
+3. ~~Read the chat?~~ → No (VN3)
+4. ~~Review before inserting?~~ → User setting (VN3)
+5. ~~Auto-insert?~~ → Yes, stays (follow-up)
+6. ~~Trigger phrase?~~ → "Hey bot" (follow-up)
+7. ~~Mixed sentences?~~ → Each word in its own language (VN6). Minor: confirm new-line rule (§4) during prompt testing
+8. ~~Bubble or keyboard?~~ → Bubble first, keyboard later as option (VN6)
+9. ~~Keep a history?~~ → Yes: audio + transcript, user-configurable size (VN4)
+10. Monetization later (free / subscription)? Budget for AI API costs? → Deferred: open source & free (VN7)
+11. ~~Default history size?~~ → 10 (VN10)
+12. ~~Cloud backup?~~ → No cloud (VN10)
+13. ~~License?~~ → GPL-3.0 (VN10)
+14. ~~BYOK?~~ → Yes (VN10)
+15. ~~On-device?~~ → User option in Settings (VN10)
+16. ~~Recording gesture?~~ → Both, as a setting (VN9)
