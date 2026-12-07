@@ -77,7 +77,8 @@ One mic button. The AI decides the mode from what was said; the user never has t
 |---------|---------|---------|
 | Insert behaviour | Auto-insert / Review before inserting | **Auto-insert** |
 | Recording gesture | Tap to start, tap to stop / Hold to talk | _proposed: Tap/tap_ |
-| Copy to clipboard | Also copy the latest transcript to the clipboard: On / Off (O37) | _proposed: On_ |
+| Copy to clipboard | Also copy the latest transcript to the clipboard: On / Off (O37) | **On** |
+| Auto-retry failed transcriptions | Retry automatically when internet returns: On / Off (O36) | **On** |
 | Save history | On / Off | **On** (audio + text) |
 | What to save | Audio + transcript / Transcript only | **Audio + transcript** |
 | History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
@@ -120,7 +121,7 @@ The same treatment applies to the other settings, e.g.:
 3. **Keep recording in the background.** A foreground service (with the usual notification) so Android doesn't kill the recording if you switch apps or the screen turns off.
 4. **Phone shutting down / battery about to die.** The app listens for Android's "shutting down" and "battery low" signals and closes the audio file properly. On a sudden power cut with no warning, at most the last ~1 second may be lost; everything before it is on disk.
 5. **Recovery on next start.** When the app (or phone) starts again, it scans for unfinished recordings, repairs the audio file and shows them as **"Recovered, not transcribed yet"** with a **Transcribe** button.
-6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept, with **Retry**. Optional automatic retry when internet comes back.
+6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept, with **Retry**. **Automatic retry when internet comes back is on by default** (setting).
 7. **Long recordings work.** A 5-minute (or longer) recording is split into chunks for the AI provider if it is above the provider's file-size limit, then the text is joined back together.
 8. **History limit never deletes unfinished work.** The FIFO limit (default 10) only removes **completed** items. Recordings that are Saved/Failed/Recovered stay until transcribed or deleted by you.
 9. **Insert fails? Text is still safe.** If the text field closed or insertion failed, the transcript stays in History (and on the clipboard if O37 is on).
@@ -432,6 +433,7 @@ Safety measures built into the backend:
 | 2026-12-07 | Settings show pros/cons for every option | VN11 |
 | 2026-12-07 | Never lose a recording: write-while-recording, recovery on restart, retry; FIFO never deletes unfinished items | VN12 |
 | 2026-12-07 | Copy-to-clipboard setting | VN12 |
+| 2026-12-07 | Clipboard copy and auto-retry both On by default | VN13 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
 | 2026-12-07 | _Proposed (paid option only):_ Haiku 5.5 for Dictate formatting, Sonnet 5.5 for "Hey bot" | Cost: formatting is simple; instructions need a smarter model |
@@ -453,5 +455,5 @@ Safety measures built into the backend:
 14. ~~BYOK?~~ → Yes (VN10)
 15. ~~On-device?~~ → User option in Settings (VN10)
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
-17. Copy to clipboard: default On or Off?
-18. Automatic retry of failed transcriptions when internet returns: on by default?
+17. ~~Clipboard default?~~ → On (VN13)
+18. ~~Auto-retry default?~~ → On (VN13)

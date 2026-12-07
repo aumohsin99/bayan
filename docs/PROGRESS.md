@@ -49,7 +49,7 @@
 - [ ] 🔴 Recovery on restart + Failed/Retry + auto-retry when online
 - [ ] Long recordings: chunk for provider limits
 - [ ] Record → AI provider (user's own key) → text
-- [ ] Copy-to-clipboard option
+- [ ] Copy-to-clipboard option (default On)
 - [ ] Reliability tests (kill app, airplane mode, reboot, 10-min recording)
 - [ ] Settings: provider choice + API key entry + guide
 - [ ] Insert text into the focused field
@@ -71,6 +71,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-07 | VN13: Clipboard copy and auto-retry both On by default. |
 | 2026-12-07 | VN12: Top-priority requirement — never lose a recording (save while recording, recover, retry). Copy-to-clipboard setting. |
 | 2026-12-07 | VN11: Requirement added: Settings explain pros/cons of every option. Architecture & design-patterns guide written (ARCHITECTURE.md). |
 | 2026-12-07 | VN10: GPL-3.0; own keys; cloud/on-device as a Settings option; history default 10; no cloud. Requirements essentially complete. |
