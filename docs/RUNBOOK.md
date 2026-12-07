@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN10)
+> Last updated: 2026-12-07 (after VN11)
 
 ---
 
@@ -46,6 +46,7 @@
 | O32 | Cloud vs on-device (offline) AI is a **user option** in Settings | VN10 |
 | O33 | Default history size: **10** | VN10 |
 | O34 | **No cloud** for user data: no backup/sync, no accounts. History stays on the phone only | VN10 |
+| O35 | **Every Settings option shows its pros and cons** in plain language ("What happens if I choose this?"), e.g. privacy, cost, speed, accuracy, limits | VN11 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -82,6 +83,22 @@ One mic button. The AI decides the mode from what was said; the user never has t
 | Language | Auto-detect / English / Urdu | Auto-detect |
 | Roman Urdu output | On / Off | Off |
 | Clear history | Button | — |
+
+### Pros & cons shown in Settings (O35, draft wording)
+Each option gets a short info card. Draft for the AI provider choice:
+
+| Option | 👍 Pros | 👎 Cons / what to know |
+|--------|---------|------------------------|
+| **Groq (free key)** | Free; very fast; Whisper large-v3 handles Urdu well | Your audio is sent to Groq's servers (needs internet); free limits (~2,000 messages/day); free terms can change |
+| **Google Gemini (free key)** | Free; good quality; one step from voice to finished text | ⚠️ On the free tier, Google **may use your data to improve its products**; daily limits; needs internet |
+| **On-device Whisper (offline)** | 🔒 Most private: nothing leaves the phone; works offline; no key, no limits | Slower; uses battery and storage (75 MB–1.5 GB download); Urdu accuracy likely lower on small models (to be tested); no web research for "Hey bot" |
+| **Paid providers (later)** | Best accuracy; data not used for training (per provider terms) | Costs money per use; needs a paid account |
+
+The same treatment applies to the other settings, e.g.:
+- **Auto-insert vs Review:** faster vs a chance to check text first.
+- **Tap vs Hold:** hands-free for long messages vs quick, no accidental long recordings.
+- **History size:** more items = more storage used by audio.
+- **Save audio:** replay/share later vs less storage and more privacy.
 
 ### History screen (VN4)
 - List of past items: date/time, transcript, ▶ play the original recording.
@@ -135,6 +152,8 @@ Mic → record audio (on device) → upload to backend
 - **No cloud backup/sync, no accounts (VN10).** History lives only on the phone.
 
 ### 3.6 App layers (Android)
+> Detailed patterns and the learning guide are in [ARCHITECTURE.md](ARCHITECTURE.md) (VN11).
+
 ```
 Overlay bubble / Keyboard (IME) / Accessibility service   ← entry points
             ↓
@@ -384,6 +403,8 @@ Safety measures built into the backend:
 | 2026-12-07 | doodoo app noted as reference; edge tile, tap-start/tap-stop, Soniox option adopted as ideas | VN8 |
 | 2026-12-07 | Recording gesture: tap/tap and hold-to-talk, chosen in Settings | VN9 |
 | 2026-12-07 | GPL-3.0; BYOK; cloud/on-device as provider option; history default 10; no cloud backup/accounts | VN10 |
+| 2026-12-07 | Settings show pros/cons for every option | VN11 |
+| 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
 | 2026-12-07 | _Proposed (paid option only):_ Haiku 5.5 for Dictate formatting, Sonnet 5.5 for "Hey bot" | Cost: formatting is simple; instructions need a smarter model |
 

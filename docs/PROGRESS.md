@@ -26,10 +26,13 @@
 - [x] Recording gesture → both, as a setting (VN9)
 - [x] BYOK confirmed; Groq default; on-device as option (VN10)
 - [x] History default 10; no cloud backup/accounts (VN10)
+- [x] Requirement: pros/cons for every Settings option (VN11)
+- [x] Architecture & patterns guide drafted (docs/ARCHITECTURE.md)
+- [ ] Confirm architecture choices (MVVM + Clean, modules, tech stack)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
-- [ ] Confirm framework (Kotlin + KMP proposed)
+- [ ] Confirm framework (Kotlin + KMP proposed) — see ARCHITECTURE.md
 - [x] Backend → none for now (BYOK, VN7)
 - [ ] STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper on real Urdu/English/mixed samples
 - [ ] Sketch screens: onboarding & permissions, settings, bubble, recording state
@@ -46,7 +49,7 @@
 - [ ] Insert text into the focused field
 - [ ] English + Urdu
 - [ ] Dictate + Instruction modes
-- [ ] Settings screen: insert behaviour, history on/off + size, language, Roman Urdu
+- [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
 - [ ] History screen: play audio, copy text, copy/share audio, re-insert, delete; FIFO queue removes oldest beyond limit
 
 ### Phase 3 — Friends release (open source)
@@ -62,6 +65,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-07 | VN11: Requirement added: Settings explain pros/cons of every option. Architecture & design-patterns guide written (ARCHITECTURE.md). |
 | 2026-12-07 | VN10: GPL-3.0; own keys; cloud/on-device as a Settings option; history default 10; no cloud. Requirements essentially complete. |
 | 2026-12-07 | VN9: Recording gesture — tap/tap and hold-to-talk both available in Settings. |
 | 2026-12-07 | VN8: Shared doodoo and LumeVoice (Play Store) as inspiration: same core idea (floating tile, Accessibility, Groq Whisper/Soniox, BYOK). Ideas adopted; our extras listed. |

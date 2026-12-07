@@ -1,0 +1,137 @@
+# Voice App: Architecture & Design Patterns (learning guide + choices)
+
+> A plain-language guide to the main ways mobile apps are structured, and which ones Voice App uses.
+> Status: **proposed**, to be confirmed before coding. Last updated: 2026-12-07.
+
+---
+
+## 1. The big picture: three levels of "design"
+
+| Level | Question it answers | Example choices |
+|-------|---------------------|-----------------|
+| **1. Platform / framework** | What language and toolkit do we build with? | Native Kotlin, Kotlin Multiplatform, Flutter, React Native |
+| **2. App architecture** | How is the whole app split into layers and modules? | Layered / Clean Architecture, modular by feature |
+| **3. Presentation pattern** | How does each screen manage its data and user actions? | MVC, MVP, MVVM, MVI |
+| + **Design patterns** | Small reusable solutions inside the code | Repository, Strategy, Dependency Injection, State machine, Observer |
+
+---
+
+## 2. Level 1: Framework (already decided)
+
+| Option | Idea | Fit for Voice App |
+|--------|------|-------------------|
+| Native Kotlin (Android only) | Google's own language and tools | Great for Android, but iOS would be a rewrite |
+| **Kotlin Multiplatform (KMP)** ✅ | Native Android code + shared Kotlin logic reusable on iOS | **Chosen**: our core (floating tile, Accessibility, recording) must be native anyway, and the logic can be shared later |
+| Flutter / React Native | One UI codebase for both platforms | Little benefit: the hard parts need native code anyway |
+
+---
+
+## 3. Level 2: App architecture
+
+### 3.1 Layered ("Clean") architecture ✅
+Code is split into layers. Each layer only talks to the one below it, so parts can be changed without breaking others.
+
+```
+┌──────────────────────────────┐
+│ UI layer                     │ Screens (Settings, History, Onboarding), floating tile
+├──────────────────────────────┤
+│ Domain layer                 │ The app's rules: "process a recording", "apply FIFO history limit",
+│                              │ "detect 'Hey bot'", "choose script for Urdu/English"
+├──────────────────────────────┤
+│ Data layer                   │ Where data comes from / goes to: AI providers, local database,
+│                              │ settings storage, audio files, encrypted API keys
+└──────────────────────────────┘
+```
+
+- **Why:** swapping Groq for Gemini or on-device Whisper only touches the data layer; screens and rules don't change.
+- This is what Google's official "Guide to app architecture" recommends.
+
+### 3.2 Modules (how the project is cut into pieces)
+| Option | Idea | Verdict |
+|--------|------|---------|
+| Single module | Everything in one project folder | Simple but gets messy as it grows |
+| **A few modules** ✅ | Split by responsibility | Right size for us |
+| Many micro-modules | Dozens of tiny modules | Overkill for a small team |
+
+Proposed modules:
+```
+voice-app/
+├── androidApp/          Android entry: Accessibility service, floating tile, recorder, screens
+├── shared/              Kotlin Multiplatform (reusable on iOS later)
+│   ├── domain/          rules & use cases
+│   ├── data/            history DB, settings, key storage interface
+│   └── providers/       AI providers: Groq, Gemini, on-device, paid…
+└── iosApp/              (later) iOS keyboard extension + app
+```
+
+---
+
+## 4. Level 3: Presentation patterns (how a screen works)
+
+| Pattern | How it works | Pros | Cons |
+|---------|--------------|------|------|
+| **MVC** (Model-View-Controller) | Controller sits between data and screen | Simple, old classic | On Android, the "controller" becomes a huge file |
+| **MVP** (Model-View-Presenter) | Presenter tells the View exactly what to show | Testable | Lots of boilerplate; out of fashion |
+| **MVVM** (Model-View-ViewModel) ✅ | ViewModel holds the screen's **state**; the screen just displays it and sends user actions back | Google's recommendation; survives screen rotation; works perfectly with Jetpack Compose | Needs discipline to keep state in one place |
+| **MVI** (Model-View-Intent) | Like MVVM but every action is an explicit "intent" and the state is one single object | Very predictable, easy to debug | More code/ceremony |
+
+**Choice: MVVM with unidirectional data flow (UDF)**, the MVI-flavoured MVVM Google recommends:
+```
+   user taps / speaks
+          │  (event)
+          ▼
+     ViewModel ──► updates one State object ──► Screen redraws from State
+          ▲                                         │
+          └──────────────── next event ─────────────┘
+```
+Data flows one way only, so the screen can never get "out of sync".
+
+---
+
+## 5. Design patterns we'll use inside the code
+
+| Pattern | Plain meaning | Where in Voice App |
+|---------|---------------|--------------------|
+| **Strategy / Adapter** ⭐ | Several interchangeable implementations behind one interface | `SpeechProvider` + `TextAiProvider` interfaces; Groq, Gemini, On-device, paid ones are plug-ins. Adding a provider = adding one class |
+| **Repository** | One place that hides where data lives | `HistoryRepository` (DB + audio files, FIFO limit), `SettingsRepository`, `KeyRepository` |
+| **State machine** | The app can only be in defined states, with allowed moves between them | Recording flow: `Idle → Recording → Transcribing → Formatting → (Review) → Inserting → Done / Error` |
+| **Dependency Injection (DI)** | Parts receive what they need instead of creating it, so they're easy to swap and test | **Koin** (works with Kotlin Multiplatform) |
+| **Observer (reactive streams)** | Parts "subscribe" to data and update automatically | Kotlin **Flow**: settings changes, history list, recording state |
+| **Use case** | One class = one app action | `ProcessRecordingUseCase`, `DetectHeyBotUseCase`, `TrimHistoryUseCase` |
+| **Service** | Long-running background part of Android | Accessibility service (detect text field, insert text) + foreground service (microphone) |
+
+### Example: how one voice message flows through the design
+```
+Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (domain)
+   → SpeechProvider [Groq | Gemini | On-device]  (data, Strategy)
+   → "Hey bot"? → TextAiProvider: format / follow instruction
+   → HistoryRepository.save(audio + text)  → FIFO trim to limit (default 10)
+   → Review screen (if enabled) → AccessibilityService inserts text
+```
+
+---
+
+## 6. Proposed tech stack
+
+| Need | Choice | Notes |
+|------|--------|-------|
+| Language | Kotlin | |
+| Shared code | Kotlin Multiplatform | iOS later |
+| UI | Jetpack Compose (Compose Multiplatform later) | Modern declarative UI |
+| Async | Coroutines + Flow | |
+| Networking | Ktor client | Works on Android + iOS |
+| Local database | Room (KMP) or SQLDelight | History items |
+| Settings | DataStore | |
+| API keys | Android Keystore (encrypted) | Never leaves the phone |
+| DI | Koin | |
+| On-device speech | whisper.cpp (via JNI) or sherpa-onnx | Optional provider |
+| Tests | JUnit, Turbine (Flow), Compose UI tests | |
+| CI | GitHub Actions | Build APK on every push; release APKs |
+
+---
+
+## 7. Summary of choices
+- **Framework:** Kotlin Multiplatform (Android first).
+- **Architecture:** Layered / Clean (UI → Domain → Data), a few modules.
+- **Screens:** MVVM with unidirectional data flow.
+- **Key patterns:** Strategy for AI providers, Repository, State machine for recording, Koin DI, Flow.

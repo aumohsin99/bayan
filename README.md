@@ -13,6 +13,7 @@ A floating mic for Android: tap it in any app (WhatsApp, Gmail, …), speak, and
 ## Docs
 - [docs/RUNBOOK.md](docs/RUNBOOK.md): objectives, architecture, decisions, open questions
 - [docs/PROGRESS.md](docs/PROGRESS.md): what's done and what's next
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture & design patterns (learning guide + choices)
 
 ## License
 [GPL-3.0](LICENSE)
