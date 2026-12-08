@@ -51,7 +51,7 @@
 ### Phase 1 — Setup
 - [x] Theme tokens (4 themes × light/dark) + ThemeRepository (VN25)
 - [ ] Lint rule against hard-coded colors, screenshot-test setup
-- [x] GitHub repo created; renamed to **bayan** (VN25); made **public** with protected `main` and `v*` tags (VN27)
+- [x] GitHub repo created; renamed to **bayan** (VN25); made **public** with protected `main` (PR only, no force-push/deletion) (VN27)
 - [x] Scaffold Android project (Gradle 9.6, AGP 9.5.3, Kotlin 2.2.10, androidApp + shared KMP); no backend (VN25)
 - [x] One manual "Release APK" workflow (on demand only, any branch); first release v0.1.0 (VN25)
 
@@ -91,7 +91,7 @@
 ## 🗒️ Session log
 | Date | What happened |
 |------|---------------|
-| 2026-12-08 | VN27: Going public: README rewritten (status, install steps, screenshots, build), PRIVACY.md, CONTRIBUTING and RELEASING updated; merged branches deleted; repo made public; rulesets on main (PR only, no force-push/deletion) and v* tags (maintainer + release workflow only); v0.2.0 released. |
+| 2026-12-08 | VN27: Going public: README rewritten (status, install steps, screenshots, build), PRIVACY.md, CONTRIBUTING and RELEASING updated; merged branches deleted; repo made public; ruleset on main (PR only, no force-push/deletion); a v* tag rule was skipped because GitHub can't exempt the release workflow on personal accounts (only the maintainer can create tags anyway); v0.2.0 released. |
 | 2026-12-08 | VN26: Home "Try it here" recorder, proper audio player, labels only for unfinished/failed items, drag-to-trash cancel on the bubble, Settings with Groq/OpenAI/Gemini for speech and cleanup, language + Roman Urdu, insert/clipboard switches, history size, online quote + version + credits. Arabic left as is for a native speaker to test. Single manual Release APK workflow; v0.1.0 released. |
 | 2026-12-08 | VN25: Named the app **Bayan** (بیان); repo renamed to aumohsin99/bayan. STT bake-off deferred; Groq default, key entered in the app. Project scaffolded and building; MVP build plan written (BUILD-PLAN.md); MVP features under way. |
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
