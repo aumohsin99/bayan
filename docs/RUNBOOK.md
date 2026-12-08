@@ -572,6 +572,7 @@ Safety measures built into the backend:
 | 2026-12-08 | App named **Bayan** (بیان, "expression"); package io.github.aumohsin99.bayan; GitHub repo renamed to bayan | VN25 |
 | 2026-12-08 | STT bake-off deferred until after the MVP; Groq Whisper large-v3 is the default; maintainer enters the key in the app and tests Urdu there | VN25 |
 | 2026-12-08 | Bubble drawn by the Accessibility service (no overlay permission); history stored as files with atomic writes for the MVP | VN25 |
+| 2026-12-08 | GitHub Actions only on demand: a single manual "Release APK" workflow, no automatic CI (saves free Actions minutes) | VN25 |
 | 2026-12-08 | Calm Teal default; Appearance settings for app + bubble with light/dark previews; all UI must use the theme system | VN23 |
 | 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |
 | 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
