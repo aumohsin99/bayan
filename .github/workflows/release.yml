@@ -1,5 +1,7 @@
-# Manually triggered release: Actions tab → "Release APK" → Run workflow.
-# Builds a signed release APK, uploads it as a run artifact, and (optionally) publishes a GitHub Release.
+# The ONLY workflow in this repo, and it runs ONLY when started by hand (no runs on push/PR,
+# so it never uses Actions minutes by itself).
+# Start it: GitHub → Actions → "Release APK" → Run workflow → pick a branch → fill the options.
+# It builds a signed APK from that branch, puts it in the run's Artifacts, and can publish a GitHub Release.
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   BAYAN_KEYSTORE_BASE64   the release keystore (.jks), base64-encoded
@@ -12,16 +14,21 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version name, e.g. 0.1.0 (tag becomes v0.1.0)"
+        description: "Version number shown in the app, e.g. 0.2.0. Use a new one each time you publish."
         required: true
         type: string
-      publish_release:
-        description: "Also publish a GitHub Release with the APK"
+      run_tests:
+        description: "Run the automated tests before building (adds ~1 min; untick to save minutes)"
         required: true
         default: true
         type: boolean
+      publish_release:
+        description: "Publish on the Releases page (tag v<version>). Untick = just build; APK is only in this run's Artifacts"
+        required: true
+        default: false
+        type: boolean
       prerelease:
-        description: "Mark the GitHub Release as a pre-release"
+        description: "If publishing: label it 'Pre-release' (a test version), not the latest stable one"
         required: true
         default: true
         type: boolean
@@ -76,7 +83,11 @@ jobs:
           ORG_GRADLE_PROJECT_BAYAN_KEY_PASSWORD: ${{ secrets.BAYAN_KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_NAME: ${{ inputs.version }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew --no-configuration-cache :shared:allTests :androidApp:testDebugUnitTest :androidApp:assembleRelease
+          RUN_TESTS: ${{ inputs.run_tests }}
+        run: |
+          TESTS=""
+          [ "$RUN_TESTS" = "true" ] && TESTS=":shared:allTests :androidApp:testDebugUnitTest"
+          ./gradlew --no-configuration-cache $TESTS :androidApp:assembleRelease
 
       - name: Verify signature and name the APK
         run: |

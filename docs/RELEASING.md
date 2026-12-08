@@ -1,23 +1,33 @@
 # Releasing Bayan
 
-## Make a release (GitHub)
-1. GitHub → **Actions** → **Release APK** → **Run workflow**.
-2. Enter the version (e.g. `0.2.0`), choose whether to publish a GitHub Release and whether it's a pre-release.
-3. When the run finishes:
-   - the APK is in the run's **Artifacts** (`bayan-v<version>-apk`, with a SHA-256 file), and
-   - if "publish" was ticked, a Release `v<version>` with the APK attached appears under **Releases**.
+There is **one** GitHub workflow, **Release APK**, and it only runs when you start it. Nothing runs on push or pull request, so it never uses Actions minutes on its own. (Private repos get 2,000 free minutes a month; one run takes about 4–5 minutes.)
 
-The workflow runs all tests first, sets `versionName` to your input and `versionCode` to the run number, signs with the release key, and checks the signature.
+## Build or release an APK
+1. GitHub → **Actions** → **Release APK** → **Run workflow**.
+2. **Use workflow from:** pick the branch to build (e.g. `main` or a feature branch).
+3. Fill the options:
+
+| Option | What it means | Default |
+|---|---|---|
+| **Version** | The version number shown in the app, e.g. `0.2.0`. Use a new number each time you publish. | (required) |
+| **Run tests** | Run the automated tests first. Untick to save about a minute. | On |
+| **Publish release** | Off: just build. The APK is only in the run's **Artifacts** (kept 90 days). On: also create a page on **Releases** with tag `v<version>` and the APK attached. | Off |
+| **Pre-release** | Only when publishing: label it "Pre-release" (a test version) instead of the latest stable version. | On |
+
+4. When the run finishes, download the APK from the run page (**Artifacts → bayan-v<version>-apk**) or from **Releases**.
+
+The APK is signed with the release key, and the run prints the certificate so you can check it.
 
 ## Signing key
-- The key lives **outside the repo** on the maintainer's laptop: `C:\Users\aumoh\.bayan-signing\bayan-release.jks`. Its passwords are in `C:\Users\aumoh\.gradle\gradle.properties` (`BAYAN_*`).
-- **Back it up.** If it's lost, new versions can't install over old ones (users must uninstall, losing history and keys).
-- CI reads it from repository secrets: `BAYAN_KEYSTORE_BASE64`, `BAYAN_KEYSTORE_PASSWORD`, `BAYAN_KEY_ALIAS`, `BAYAN_KEY_PASSWORD`.
-- One-time setup of those secrets (run in PowerShell on the maintainer's laptop): `.\scripts\set-signing-secrets.ps1`.
+- The key lives **outside the repo**: `C:\Users\aumoh\.bayan-signing\bayan-release.jks`, with a copy and its passwords in `D:\voice-app\.secrets\` (gitignored). Local builds read the passwords from `C:\Users\aumoh\.gradle\gradle.properties` (`BAYAN_*`).
+- **Back it up.** If it's lost, new versions can't install over old ones (users would have to uninstall, losing history and keys).
+- The workflow reads it from repository secrets `BAYAN_KEYSTORE_BASE64`, `BAYAN_KEYSTORE_PASSWORD`, `BAYAN_KEY_PASSWORD`. To set them again: `powershell -ExecutionPolicy Bypass -File D:/voice-app/scripts/set-signing-secrets.ps1`.
 
-## Local release build
-`.\gradlew.bat :androidApp:assembleRelease` → `androidApp\build\outputs\apk\release\androidApp-release.apk` (signed if the `BAYAN_*` properties exist).
+## Local build (free, no GitHub minutes)
+- Test build: `.\gradlew.bat assembleDebug` → `androidApp\build\outputs\apk\debug\androidApp-debug.apk`
+- Release build: `.\gradlew.bat assembleRelease` → `androidApp\build\outputs\apk\release\androidApp-release.apk`
+- Tests: `.\gradlew.bat :shared:allTests :androidApp:testDebugUnitTest`
 
 ## Notes
-- R8 shrinking is off for now (needs keep rules for Koin, Tink, kotlinx.serialization).
-- Debug and release builds are signed with different keys: installing a release over a debug build requires uninstalling first.
+- R8 shrinking is off for now (it needs keep rules for Koin, Tink and kotlinx.serialization).
+- Debug and release builds use different keys. To install a release build over a debug build, uninstall the debug build first.
