@@ -33,6 +33,9 @@ class GroqSpeechToText(
     ): Result<String> {
         val key = keys.get(ProviderId.Groq)?.takeIf { it.isNotBlank() }
             ?: return Result.failure(ProviderError.MissingKey())
+        if (audioBytes.isEmpty()) {
+            return Result.failure(ProviderError.Server(0, "Recording is empty (no audio was saved)"))
+        }
 
         return groqRequest {
             val parts = formData {
@@ -45,13 +48,9 @@ class GroqSpeechToText(
                     audioBytes,
                     Headers.build {
                         append(HttpHeaders.ContentType, audioContentType(fileName))
-                        append(
-                            HttpHeaders.ContentDisposition,
-                            ContentDisposition.File
-                                .withParameter(ContentDisposition.Parameters.Name, "file")
-                                .withParameter(ContentDisposition.Parameters.FileName, fileName)
-                                .toString(),
-                        )
+                        // Ktor adds `form-data; name="file"` itself; we only add the filename.
+                        // A full custom Content-Disposition replaced that and Groq saw no file (400).
+                        append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
                     },
                 )
             }

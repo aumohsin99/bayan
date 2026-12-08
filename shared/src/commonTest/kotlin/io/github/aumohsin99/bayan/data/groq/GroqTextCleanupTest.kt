@@ -58,7 +58,7 @@ class GroqTextCleanupTest {
         assertEquals("/openai/v1/chat/completions", request.url.encodedPath)
         assertEquals("Bearer $FAKE_KEY", request.headers[HttpHeaders.Authorization])
         val body = bodyText(request)
-        assertTrue(body.contains("llama-3.3-70b-versatile"))
+        assertTrue(body.contains("openai/gpt-oss-120b") && body.contains("\"reasoning_effort\":\"low\""))
         assertTrue(body.contains("um hello there"))
         assertTrue(body.contains("\"temperature\":0.2"))
     }

@@ -14,10 +14,12 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 internal const val GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-internal const val GROQ_CHAT_MODEL = "llama-3.3-70b-versatile"
+/** Groq retired Llama 3.3 (404 model_not_found, 2026-12-08). gpt-oss-120b tested: ~1 s, clean output. */
+internal const val GROQ_CHAT_MODEL = "openai/gpt-oss-120b"
 
 /** Text cleanup (Dictate) and "Hey bot" instructions with a Groq-hosted Llama model. */
 class GroqTextCleanup(
@@ -40,6 +42,7 @@ class GroqTextCleanup(
             ChatRequest(
                 model = GROQ_CHAT_MODEL,
                 temperature = 0.2,
+                reasoningEffort = "low",
                 messages = listOf(
                     ChatMessage(role = "system", content = systemPrompt),
                     ChatMessage(role = "user", content = rawTranscript),
@@ -77,6 +80,8 @@ internal data class ChatMessage(val role: String, val content: String)
 internal data class ChatRequest(
     val model: String,
     val temperature: Double,
+    /** gpt-oss thinks before answering; low keeps it fast. The answer stays in content. */
+    @SerialName("reasoning_effort") val reasoningEffort: String,
     val messages: List<ChatMessage>,
 )
 
