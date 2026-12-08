@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colors for the launcher icon only. Mirrors Calm Teal tokens in shared/theme (O45).
+     Launcher icons must be static resources, so this is the one allowed place outside shared/theme. -->
+<resources>
+    <color name="ic_launcher_background">#0F766E</color>
+    <color name="ic_launcher_bubble">#FFFFFF</color>
+    <color name="ic_launcher_wave">#0F766E</color>
+</resources>

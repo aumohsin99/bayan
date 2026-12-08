@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.svg" width="120" alt="Bayan logo"></p>
+
 # Bayan
 
 **Speak in any app. Get clean, ready-to-send text, in English or Urdu.**

@@ -7,7 +7,7 @@
 - [x] 2026-12-07 — First architecture draft: overlay vs keyboard approaches, iOS limitations, KMP proposal, STT/LLM pipeline, backend
 
 ## 🔄 In progress
-- [ ] Requirements essentially complete → next: STT bake-off with real voice samples
+- [ ] MVP build in progress: see [BUILD-PLAN.md](BUILD-PLAN.md) (started 2026-12-08, VN25)
 
 ## 📋 To do
 ### Phase 0 — Requirements & architecture (current)
@@ -44,14 +44,16 @@
 - [x] Overlay vs keyboard → bubble first, keyboard later
 - [ ] Confirm framework (Kotlin + KMP proposed) — see ARCHITECTURE.md
 - [x] Backend → none for now (BYOK, VN7)
-- [ ] STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper (small/medium), Android built-in, on real Urdu/English/mixed samples; also measure on-phone speed and battery for 1- and 5-min recordings
+- [ ] ⏸️ Deferred by maintainer until after the MVP (VN25); Groq is the default and Urdu is tested in the app. STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper (small/medium), Android built-in, on real Urdu/English/mixed samples; also measure on-phone speed and battery for 1- and 5-min recordings
 - [ ] Sketch screens: onboarding & permissions, settings, bubble, recording state
 - [ ] Final architecture sign-off
 
 ### Phase 1 — Setup
-- [ ] Theme module with tokens (4 themes × light/dark), lint rule against hard-coded colors, screenshot-test setup
-- [ ] Create **public** GitHub repo with license (move these docs there)
-- [ ] Scaffold Android project + backend; CI
+- [x] Theme tokens (4 themes × light/dark) + ThemeRepository (VN25)
+- [ ] Lint rule against hard-coded colors, screenshot-test setup
+- [x] GitHub repo created; renamed to **bayan** (VN25). Make public: maintainer's call
+- [x] Scaffold Android project (Gradle 9.6, AGP 9.5.3, Kotlin 2.2.10, androidApp + shared KMP); no backend (VN25)
+- [ ] CI (GitHub Actions)
 
 ### Phase 2 — Personal MVP (Android, sideloaded)
 - [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
@@ -85,6 +87,7 @@
 ## 🗒️ Session log
 | Date | What happened |
 |------|---------------|
+| 2026-12-08 | VN25: Named the app **Bayan** (بیان); repo renamed to aumohsin99/bayan. STT bake-off deferred; Groq default, key entered in the app. Project scaffolded and building; MVP build plan written (BUILD-PLAN.md); MVP features under way. |
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
 | 2026-12-08 | VN24: Added CLAUDE.md/AGENTS.md agent guide, CONTRIBUTING.md, architecture diagrams, and a portfolio-quality README. |
 | 2026-12-08 | VN23: Calm Teal chosen as default. Appearance settings configure app + bubble (mode, 4 color themes with light/dark preview, bubble color/size). Rule: everything uses the central theme. |
