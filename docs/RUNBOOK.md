@@ -586,6 +586,8 @@ Safety measures built into the backend:
 | 2026-12-08 | Arabic and other languages: not changed for now; maintainer will have a speaker test Arabic first | VN26 |
 | 2026-12-08 | Bubble cancel = drag to a trash target while recording (long-press cancel removed) | VN26 |
 | 2026-12-08 | Only one floating icon (the Bayan mic bubble). Android's "Bayan shortcut" accessibility button is not needed; setup and Settings tell users to leave it off | VN26 |
+| 2026-12-08 | Repo public. `main` protected by a ruleset (pull requests only, no force-push or deletion). No tag ruleset: GitHub can't exempt the release workflow on personal accounts, and only the maintainer can create tags anyway | VN27 |
+| 2026-12-08 | Distribution = the public Releases page: people download the signed APK there | VN27 |
 | 2026-12-08 | GitHub Actions only on demand: a single manual "Release APK" workflow, no automatic CI (saves free Actions minutes) | VN25 |
 | 2026-12-08 | Calm Teal default; Appearance settings for app + bubble with light/dark previews; all UI must use the theme system | VN23 |
 | 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |
