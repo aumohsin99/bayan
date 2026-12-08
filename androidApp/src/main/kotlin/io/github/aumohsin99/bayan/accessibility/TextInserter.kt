@@ -38,9 +38,19 @@ class TextInserter(context: Context) : TextSink {
             // Never insert into password fields.
             if (node.isPassword) return false
 
-            // Hint text is not user text, so treat the field as empty.
+            // Hint text (the grey "Message" in WhatsApp) is not user text, so treat the field as
+            // empty. Some apps don't set isShowingHintText and report the hint as the text, so
+            // also compare it with the hint and the content description.
             val showingHint = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && node.isShowingHintText
-            val current = if (showingHint) "" else node.text?.toString().orEmpty()
+            val hint = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) node.hintText else null
+            val current = existingUserText(
+                text = node.text?.toString(),
+                showingHint = showingHint,
+                hint = hint?.toString(),
+                contentDescription = node.contentDescription?.toString(),
+                selectionStart = node.textSelectionStart,
+                selectionEnd = node.textSelectionEnd,
+            )
 
             // -1 means no selection info, so insert at the end.
             val selStart = node.textSelectionStart
@@ -75,4 +85,26 @@ class TextInserter(context: Context) : TextSink {
     private companion object {
         const val LABEL = "Bayan"
     }
+}
+
+/**
+ * The text the user really typed in the focused box, or "" when the box only shows its
+ * placeholder. Without this, inserting into an empty WhatsApp box produced "Message<your text>".
+ */
+internal fun existingUserText(
+    text: String?,
+    showingHint: Boolean,
+    hint: String?,
+    contentDescription: String?,
+    selectionStart: Int = -1,
+    selectionEnd: Int = -1,
+): String {
+    if (text.isNullOrEmpty() || showingHint) return ""
+    val t = text.trim()
+    // Only when the cursor is at the very start (or unknown), as in an empty box. Typed text
+    // normally has the cursor after it, so real text that happens to match is never dropped.
+    val cursorAtStart = selectionStart <= 0 && selectionEnd <= 0
+    val matchesPlaceholder = listOf(hint, contentDescription).any { !it.isNullOrBlank() && it.trim().equals(t, ignoreCase = true) }
+    val isPlaceholder = cursorAtStart && matchesPlaceholder
+    return if (isPlaceholder) "" else text
 }
