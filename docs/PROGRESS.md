@@ -36,6 +36,7 @@
 - [x] Requirement: secure key storage + quick guided key setup (O41) (VN18)
 - [x] Requirement: light + dark mode, follow device, sun/moon toggle (O42) (VN19)
 - [x] Requirement: failure UX on bubble: red !, Retry/Discard, "Not processed" in History (O43) (VN20)
+- [x] Requirement: home screen = recording cards with player, full transcript, Copy (O44) (VN21)
 - [ ] Pick theme direction (A / B / C) from design canvas mockups
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
@@ -67,7 +68,7 @@
 - [ ] Secure key storage: Keystore + Tink, backup exclusion, masking, no logging
 - [ ] Settings: Basic + Advanced levels, presets, reset to recommended
 - [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
-- [ ] History screen: play audio, copy text, copy/share audio, re-insert, delete; FIFO queue removes oldest beyond limit
+- [ ] Home/History screen (first screen): cards with audio player, full transcript, Copy text, ⋯ menu (share audio, process again, delete); FIFO queue removes oldest beyond limit
 
 ### Phase 3 — Friends release (open source)
 - [ ] APK on GitHub Releases; install + key-setup guide
@@ -82,6 +83,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN21: Home screen shows recordings as cards (player on top, full transcript below, Copy button) for reusing messages in any app. |
 | 2026-12-08 | VN20: Failure UX: red ! bubble, tap → Retry (unlimited) or Discard; discarded recordings kept as "Not processed" until pushed out by history limit. |
 | 2026-12-08 | VN19: Light + dark mode; follows device by default; sun/moon toggle at top. Three theme directions mocked up (each light + dark). |
 | 2026-12-08 | VN18: Key setup effort documented (Groq/Gemini ~1–2 min techie, ~3–7 min non-tech); secure storage design (Keystore, no backups, masked). |

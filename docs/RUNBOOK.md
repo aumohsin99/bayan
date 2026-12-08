@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN20)
+> Last updated: 2026-12-07 (after VN21)
 
 ---
 
@@ -55,6 +55,7 @@
 | O41 | **API keys stored securely on the phone only:** encrypted with the Android Keystore, excluded from backups, never logged or shown in full, sent only to the chosen provider over HTTPS. Key setup must be quick and guided | VN18 |
 | O42 | **Light and dark mode.** By default the app **follows the device theme**. A **sun/moon button** in the top corner of the app switches light ↔ dark with one tap (sun shown in dark mode, moon in light mode). Settings › Theme: Follow device / Light / Dark | VN19 |
 | O43 | **Failure UX on the bubble:** if processing fails, the bubble shows a **red "!"**. Tapping it shows the reason and two choices: **Retry** (unlimited, as many times as the user wants) or **Discard** (stop processing; the bubble is ready for a new recording). A discarded recording is **kept in History as "Not processed"** with a **Process** button for later | VN20 |
+| O44 | **Home screen = your recordings.** Opening Voice App shows every saved recording (up to the history limit) as a **card**: the **voice recording with a player** on top, the **full transcription** below it, and a **Copy** button. Purpose: reuse any past message in any app, even after the original chat is deleted | VN21 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -112,8 +113,20 @@ The same treatment applies to the other settings, e.g.:
 - **Save audio:** replay/share later vs less storage and more privacy.
 - **Copy to clipboard:** 👍 a backup copy you can paste anywhere, even if inserting fails. 👎 replaces whatever you had copied before; other apps (e.g. your keyboard's clipboard history) can see it; Android shows a small "copied" popup.
 
-### History screen (VN4)
-- List of past items: date/time, transcript, ▶ play the original recording.
+### Home screen = History (VN4, VN21 / O44)
+Opening the app lands here. It lists the saved recordings, newest first, up to the history limit (default 10).
+
+**Each card, top to bottom:**
+1. Date/time, duration, and a label if needed ("Hey bot", "Not processed").
+2. **Voice player:** play/pause button, waveform, length.
+3. **Full transcription**, never cut short (Urdu in Urdu script, right-to-left).
+4. **Copy text** button (shows "Copied" for a moment), plus a ⋯ menu: share/copy audio, process again, delete.
+- "Not processed" cards show "No text yet" and a **Process** button instead of Copy.
+- Header: app name, count ("4 of 10 recordings"), sun/moon theme button, Settings button.
+- Use case: a message sent on WhatsApp can be copied again later and pasted anywhere, even if that chat was deleted.
+
+**Earlier detail (VN4):**
+- List of past items: date/time, transcript, play the original recording.
 - For each item: **copy text**, **copy/share the voice recording** (as an audio file, e.g. to WhatsApp, Drive), insert again, delete.
 - Lowering the limit (e.g. 50 → 5) deletes the oldest extra items straight away; the app asks to confirm first.
 - For "Hey bot" items, keep both what was said (raw transcript) and the final AI-written message.
@@ -548,6 +561,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
+| 2026-12-08 | Home screen = recording cards (player, full transcript, Copy) | VN21 |
 | 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
 | 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
