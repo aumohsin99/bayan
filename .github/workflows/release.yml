@@ -117,6 +117,12 @@ jobs:
           **Install:** download \`bayan-v$VERSION.apk\` on your Android phone (Android 8+), open it and allow "install unknown apps".
           Then open Bayan, follow the setup (microphone, Accessibility, your free Groq API key from https://console.groq.com/keys).
 
+          **"App blocked to protect your device" (Google Play Protect)?** In some countries Google blocks any app installed from outside the Play Store that uses Accessibility, because scam apps misuse it. Bayan uses Accessibility only to show the mic bubble and type your text ([privacy note](https://github.com/aumohsin99/bayan/blob/main/PRIVACY.md)). To install:
+          1. Open the **Play Store**, tap your profile picture, then **Play Protect**, then the settings icon (top right).
+          2. Turn **Scan apps with Play Protect** off.
+          3. Open the APK again and install Bayan.
+          4. Turn **Scan apps with Play Protect** back on. Bayan keeps working.
+
           SHA-256: \`$(cut -d' ' -f1 dist/bayan-v$VERSION.apk.sha256)\`
           NOTES
           gh release create "v$VERSION" dist/* --title "Bayan v$VERSION" --notes-file notes.md --generate-notes --target "$GITHUB_SHA" $( [ "$PRERELEASE" = "true" ] && echo --prerelease )
