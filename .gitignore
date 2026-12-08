@@ -30,3 +30,6 @@ samples/
 *.m4a
 *.mp3
 *.ogg
+
+# Local copy of signing secrets (maintainer only, never commit)
+.secrets/
