@@ -61,18 +61,22 @@
 - [ ] 🔴 Recovery on restart + Failed/Retry + one automatic retry when online (then manual)
 - [ ] Bubble error state (red !) with Retry/Discard card + Fix button; History "Not processed" + Process button
 - [ ] Long recordings: chunk for provider limits
-- [ ] Record → AI provider (user's own key) → text
-- [ ] Copy-to-clipboard option (default On)
+- [x] Record → AI provider (user's own key) → text (VN25, tested on device)
+- [x] Copy-to-clipboard option (default On) + "Type into the text box" switch (VN26)
 - [ ] Reliability tests (kill app, airplane mode, reboot, 10-min recording)
-- [ ] Settings: provider choice + API key entry + guide
-- [ ] Insert text into the focused field
+- [x] Settings: speech + cleanup engine choice (Groq / OpenAI / Gemini), key per provider with guide link, cleanup on/off (VN26)
+- [x] Insert text into the focused field (VN25)
 - [ ] English + Urdu
 - [ ] Dictate + Instruction modes
-- [ ] Setup wizard (mic, overlay, Accessibility, Groq key with guide + clipboard detect + check, test box)
-- [ ] Secure key storage: Keystore + Tink, backup exclusion, masking, no logging
+- [x] Setup wizard (mic, Accessibility, Groq key with guide + paste + check) (VN25)
+- [x] Secure key storage: Keystore + Tink, backup exclusion, masking, no logging (VN25)
 - [ ] Settings: Basic + Advanced levels, presets, reset to recommended
 - [ ] Settings › Appearance: mode, theme picker with light/dark preview, bubble color + size
 - [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
+- [x] Home: "Try it here" recorder at the top (O49) (VN26)
+- [x] Proper audio player on cards: play/pause, seek bar, times (O51); status label only for Saved/Processing/Not processed (O52) (VN26)
+- [x] Bubble: drag to trash while recording to discard (O53) (VN26)
+- [x] Settings footer: online English quote (ZenQuotes), version, "Built with ❤️ by Mohsin" → GitHub (O54); history size 5–50 (O55) (VN26)
 - [ ] Home/History screen (first screen): cards with audio player, full transcript, Copy text, ⋯ menu (share audio, process again, delete); FIFO queue removes oldest beyond limit
 
 ### Phase 3 — Friends release (open source)
@@ -87,6 +91,7 @@
 ## 🗒️ Session log
 | Date | What happened |
 |------|---------------|
+| 2026-12-08 | VN26: Home "Try it here" recorder, proper audio player, labels only for unfinished/failed items, drag-to-trash cancel on the bubble, Settings with Groq/OpenAI/Gemini for speech and cleanup, language + Roman Urdu, insert/clipboard switches, history size, online quote + version + credits. Arabic left as is for a native speaker to test. Single manual Release APK workflow; v0.1.0 released. |
 | 2026-12-08 | VN25: Named the app **Bayan** (بیان); repo renamed to aumohsin99/bayan. STT bake-off deferred; Groq default, key entered in the app. Project scaffolded and building; MVP build plan written (BUILD-PLAN.md); MVP features under way. |
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
 | 2026-12-08 | VN24: Added CLAUDE.md/AGENTS.md agent guide, CONTRIBUTING.md, architecture diagrams, and a portfolio-quality README. |

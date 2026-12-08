@@ -18,6 +18,7 @@ data class BubbleColors(
     val recording: Int,
     val onRecording: Int,
     val error: Int,
+    val onError: Int,
     val surface: Int,
     val primary: Int,
     val onPrimary: Int,

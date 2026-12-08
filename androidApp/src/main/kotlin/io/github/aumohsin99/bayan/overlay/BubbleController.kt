@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import io.github.aumohsin99.bayan.recording.RecorderService
 import io.github.aumohsin99.bayan.theme.ThemeRepository
 import io.github.aumohsin99.bayan.theme.Themes
@@ -44,10 +45,11 @@ sealed class BubbleState {
 }
 
 /**
- * Owns the floating bubble window and the small Retry/Discard panel (O43).
+ * Owns the floating bubble window, the trash target and the small Retry/Discard panel (O43).
  * Uses TYPE_ACCESSIBILITY_OVERLAY, so no SYSTEM_ALERT_WINDOW permission is needed.
- * Tap: Idle starts recording, Recording stops it. Long press while recording cancels it.
- * Drag vertically anywhere; release snaps to the nearest screen edge.
+ * Tap: Idle starts recording, Recording stops it.
+ * Drag: moves the bubble and snaps it to the nearest screen edge on release. While recording, a
+ * bin appears at the bottom; dropping the bubble on it discards the recording (nothing is sent to the AI).
  */
 class BubbleController(
     private val context: Context,
@@ -59,13 +61,26 @@ class BubbleController(
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val longPressMs = ViewConfiguration.getLongPressTimeout().toLong()
 
     private val bubbleSize = dp(56)
     private val viewSize = bubbleSize + 2 * dp(8)
     private val bubbleView = BubbleView(context)
     private val bubbleParams = overlayParams(viewSize, viewSize, Gravity.END or Gravity.CENTER_VERTICAL)
     private var bubbleAttached = false
+
+    // Trash target: 80dp window around a 64dp bin whose bottom edge sits 48dp above the screen bottom.
+    private val trashWindowSize = dp(80)
+    private val trashRadius = dp(32)
+    private val trashBottomGap = dp(48)
+    private val trashZoneRadius = dp(90).toFloat()
+    private val trashView = TrashTargetView(context)
+    private val trashParams = overlayParams(trashWindowSize, trashWindowSize, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+        .apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            y = trashBottomGap - (trashWindowSize - 2 * trashRadius) / 2
+        }
+    private var trashShown = false
+    private var inTrashZone = false
 
     private var colors: BubbleColors? = null
     private val stateFlow = MutableStateFlow<BubbleState>(BubbleState.Idle)
@@ -83,34 +98,32 @@ class BubbleController(
     private var downX = 0
     private var downY = 0
     private var moved = false
-    private var longPressFired = false
-
-    private val longPressRunnable = Runnable {
-        if (stateFlow.value is BubbleState.Recording) {
-            longPressFired = true
-            bubbleView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            RecorderService.cancel(context)
-        }
-    }
 
     init {
         bubbleView.setOnTouchListener { _, event -> onTouch(event) }
         scope.launch { themeRepository.choice.collect { applyTheme() } }
     }
 
-    /** Adds the bubble to the screen. Safe to call more than once. */
+    /**
+     * Adds the bubble to the screen. Safe to call more than once.
+     * The trash window is added first so it stays underneath the bubble; it is invisible until a drag starts.
+     */
     fun show() {
         if (bubbleAttached) return
+        windowManager.addView(trashView, trashParams)
         windowManager.addView(bubbleView, bubbleParams)
         bubbleAttached = true
     }
 
-    /** Removes the bubble and panel from the screen. */
+    /** Removes the bubble, the trash target and the panel from the screen. */
     fun hide() {
         hidePanel()
         if (!bubbleAttached) return
         runCatching { windowManager.removeView(bubbleView) }
+        runCatching { windowManager.removeView(trashView) }
         bubbleAttached = false
+        trashShown = false
+        inTrashZone = false
     }
 
     /** Releases everything. Call when the accessibility service stops. */
@@ -162,6 +175,8 @@ class BubbleController(
             failed = null
             hidePanel()
         }
+        // The recording stopped by other means while the bin was up: take the bin away.
+        if (next !is BubbleState.Recording) hideTrash()
     }
 
     private fun applyTheme() {
@@ -175,6 +190,7 @@ class BubbleController(
             recording = p.recording.toInt(),
             onRecording = p.onRecording.toInt(),
             error = p.error.toInt(),
+            onError = p.onError.toInt(),
             surface = p.surface.toInt(),
             primary = p.primary.toInt(),
             onPrimary = p.onPrimary.toInt(),
@@ -182,6 +198,7 @@ class BubbleController(
             border = p.border.toInt(),
         )
         bubbleView.colors = colors
+        trashView.colors = colors
         failed?.let { if (panel != null) showPanel(it) }
     }
 
@@ -217,35 +234,36 @@ class BubbleController(
                 downX = bubbleParams.x
                 downY = bubbleParams.y
                 moved = false
-                longPressFired = false
                 snapAnimator?.cancel()
-                bubbleView.postDelayed(longPressRunnable, longPressMs)
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = event.rawX - downRawX
                 val dy = event.rawY - downRawY
                 if (!moved && hypot(dx, dy) > touchSlop) {
                     moved = true
-                    bubbleView.removeCallbacks(longPressRunnable)
                     hidePanel()
+                    // Drag-to-trash exists only while recording; idle drags behave as before.
+                    if (stateFlow.value is BubbleState.Recording) showTrash()
                 }
                 if (moved) {
                     // x is the distance from the right edge (gravity END), so moving the finger right lowers x.
-                    bubbleParams.x = (downX - dx).roundToInt().coerceIn(0, screenWidth() - viewSize)
-                    bubbleParams.y = (downY + dy).roundToInt().coerceIn(-maxOffsetY(), maxOffsetY())
-                    updateBubble()
+                    val x = (downX - dx).roundToInt().coerceIn(0, screenWidth() - viewSize)
+                    val y = (downY + dy).roundToInt().coerceIn(-maxOffsetY(), maxOffsetY())
+                    followFinger(x, y)
                 }
             }
-            MotionEvent.ACTION_UP -> {
-                bubbleView.removeCallbacks(longPressRunnable)
-                when {
-                    moved -> snapToEdge()
-                    !longPressFired -> onTap()
+            MotionEvent.ACTION_UP -> when {
+                moved && inTrashZone -> discardRecording()
+                moved -> {
+                    hideTrash()
+                    snapToEdge()
                 }
+                else -> onTap()
             }
-            MotionEvent.ACTION_CANCEL -> {
-                bubbleView.removeCallbacks(longPressRunnable)
-                if (moved) snapToEdge()
+            MotionEvent.ACTION_CANCEL -> if (moved) {
+                val wasInZone = inTrashZone
+                hideTrash()
+                if (!wasInZone) snapToEdge()
             }
         }
         return true
@@ -266,20 +284,90 @@ class BubbleController(
         }
     }
 
+    /** Moves the bubble with the finger, or holds it on the bin while the finger is inside the trash zone. */
+    private fun followFinger(x: Int, y: Int) {
+        if (trashShown) {
+            // Distance is measured from the finger position, not the magnetized bubble, so leaving the zone works.
+            val bubbleX = screenWidth() - x - viewSize / 2f
+            val bubbleY = screenHeight() / 2f + y
+            val (trashX, trashY) = trashCenter()
+            setInTrashZone(hypot(bubbleX - trashX, bubbleY - trashY) < trashZoneRadius)
+            if (inTrashZone) return
+        }
+        snapAnimator?.cancel()
+        bubbleParams.x = x
+        bubbleParams.y = y
+        updateBubble()
+    }
+
+    private fun setInTrashZone(inside: Boolean) {
+        if (inside == inTrashZone) return
+        inTrashZone = inside
+        trashView.setActive(inside)
+        if (inside) {
+            bubbleView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            // Magnet: pull the bubble onto the centre of the bin.
+            val (trashX, trashY) = trashCenter()
+            animateBubble(
+                (screenWidth() - trashX - viewSize / 2f).roundToInt(),
+                (trashY - screenHeight() / 2f).roundToInt(),
+            )
+        }
+    }
+
+    private fun showTrash() {
+        trashShown = true
+        trashView.colors = colors
+        trashView.appear()
+    }
+
+    /** Hides the bin. If the bubble was on it, the bubble goes back to where the drag started. */
+    private fun hideTrash() {
+        if (inTrashZone) {
+            inTrashZone = false
+            animateBubble(downX, downY)
+        }
+        trashShown = false
+        trashView.dismiss()
+    }
+
+    /** Drop on the bin: discard the recording (O36 rules do not apply, the user asked to cancel). */
+    private fun discardRecording() {
+        hideTrash()
+        bubbleView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        RecorderService.cancel(context)
+        Toast.makeText(context, "Recording discarded", Toast.LENGTH_SHORT).show()
+        setState(BubbleState.Idle)
+        animateBubble(downX, downY)
+    }
+
     private fun snapToEdge() {
         val screenW = screenWidth()
         val centerX = screenW - bubbleParams.x - viewSize / 2
         val target = if (centerX > screenW / 2) 0 else screenW - viewSize
+        animateBubble(target, bubbleParams.y)
+    }
+
+    /** Animates the bubble to a window position over 150 ms. */
+    private fun animateBubble(targetX: Int, targetY: Int) {
         snapAnimator?.cancel()
-        snapAnimator = ValueAnimator.ofInt(bubbleParams.x, target).apply {
+        val startX = bubbleParams.x
+        val startY = bubbleParams.y
+        snapAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 150
             addUpdateListener {
-                bubbleParams.x = it.animatedValue as Int
+                val f = it.animatedFraction
+                bubbleParams.x = (startX + (targetX - startX) * f).roundToInt()
+                bubbleParams.y = (startY + (targetY - startY) * f).roundToInt()
                 updateBubble()
             }
             start()
         }
     }
+
+    /** Centre of the bin in screen pixels. */
+    private fun trashCenter(): Pair<Float, Float> =
+        (screenWidth() / 2f) to (screenHeight() - trashBottomGap - trashRadius).toFloat()
 
     /** Small card next to the bubble with the reason and Retry / Discard (O43). */
     private fun showPanel(f: BubbleState.Failed) {

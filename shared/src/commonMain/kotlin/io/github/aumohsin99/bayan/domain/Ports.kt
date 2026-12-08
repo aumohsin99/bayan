@@ -2,7 +2,7 @@ package io.github.aumohsin99.bayan.domain
 
 import kotlinx.coroutines.flow.Flow
 
-/** Strategy: one implementation per speech engine (Groq Whisper, Gemini, on-device). */
+/** Strategy: one implementation per speech engine (Groq Whisper, OpenAI, Gemini, on-device later). */
 interface SpeechToTextProvider {
     val id: ProviderId
     /** [audioBytes] is the whole file (m4a/AAC). [fileName] carries the extension. */
@@ -12,7 +12,7 @@ interface SpeechToTextProvider {
 /** Strategy: one implementation per text model. Turns raw speech text into clean text. */
 interface TextCleanupProvider {
     val id: ProviderId
-    suspend fun clean(rawTranscript: String, mode: Mode): Result<String>
+    suspend fun clean(rawTranscript: String, mode: Mode, options: CleanupOptions = CleanupOptions()): Result<String>
 }
 
 /** API keys (O41). Android impl encrypts with Keystore + Tink. Never log values. */
@@ -23,9 +23,16 @@ interface ApiKeyStore {
     fun hasKey(provider: ProviderId): Flow<Boolean>
 }
 
-/** Checks a key by a cheap call (e.g. list models). */
+/** Checks a key by a cheap call (e.g. list models). One implementation handles every provider. */
 interface KeyValidator {
     suspend fun validate(provider: ProviderId, key: String): Result<Unit>
+}
+
+/** User settings, persisted (DataStore on Android). */
+interface SettingsRepository {
+    val settings: Flow<AppSettings>
+    suspend fun current(): AppSettings
+    suspend fun update(transform: (AppSettings) -> AppSettings)
 }
 
 /** History storage (O36, O44). Implementations must write durably before returning. */
@@ -38,8 +45,7 @@ interface RecordingRepository {
     suspend fun readAudio(recording: Recording): ByteArray
 }
 
-/** Delivers final text to the user: insert at cursor and/or clipboard (O37). */
+/** Delivers final text to the user (O1, O37). Returns true if inserted into the focused field. */
 interface TextSink {
-    /** Returns true if inserted into the focused field. */
-    suspend fun deliver(text: String): Boolean
+    suspend fun deliver(text: String, insert: Boolean = true, copy: Boolean = true): Boolean
 }

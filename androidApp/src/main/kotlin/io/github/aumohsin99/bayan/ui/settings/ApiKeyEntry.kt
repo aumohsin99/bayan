@@ -4,8 +4,8 @@ import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,32 +24,32 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.aumohsin99.bayan.domain.ProviderId
 import org.koin.androidx.compose.koinViewModel
 
-private const val GROQ_KEYS_URL = "https://console.groq.com/keys"
-
 /**
- * Groq key guide and entry, shared by Settings and the setup wizard (O41).
- * [onSaved] runs after the key is checked and stored.
+ * Key guide and entry for one AI provider (O41). Used by Settings (one per provider) and the setup
+ * wizard (Groq). [onSaved] runs after the key is checked and stored.
  */
 @Composable
-fun GroqKeyEntry(
+fun ApiKeyEntry(
+    provider: ProviderId,
     viewModel: SettingsViewModel = koinViewModel(),
     onSaved: () -> Unit = {},
 ) {
-    val state by viewModel.groq.collectAsStateWithLifecycle()
+    val states by viewModel.keyStates.collectAsStateWithLifecycle()
+    val state = states.getValue(provider)
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("How to get a free key", style = MaterialTheme.typography.titleSmall)
-        Text("1. Open the Groq key page.", style = MaterialTheme.typography.bodyMedium)
-        Text("2. Sign in (Google, GitHub or email).", style = MaterialTheme.typography.bodyMedium)
-        Text("3. Choose \"Create API Key\" and give it a name.", style = MaterialTheme.typography.bodyMedium)
-        Text("4. Copy the key and paste it here. Groq shows it only once.", style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = { uriHandler.openUri(GROQ_KEYS_URL) }) {
-            Text("Open console.groq.com/keys")
+        Text("How to get a key", style = MaterialTheme.typography.titleSmall)
+        Text("1. Tap \"Get a key\" to open the ${provider.name} key page.", style = MaterialTheme.typography.bodyMedium)
+        Text("2. Sign in and choose \"Create API key\" (or similar) and give it a name.", style = MaterialTheme.typography.bodyMedium)
+        Text("3. Copy the key and paste it here. Some providers show it only once.", style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = { uriHandler.openUri(provider.keyUrl) }) {
+            Text("Get a key")
         }
 
         if (state.hasKey && !state.editing) {
@@ -59,20 +59,20 @@ fun GroqKeyEntry(
                 color = colors.onSurface,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = viewModel::startChange) { Text("Change") }
-                OutlinedButton(onClick = viewModel::remove) { Text("Remove") }
+                OutlinedButton(onClick = { viewModel.startChange(provider) }) { Text("Change") }
+                OutlinedButton(onClick = { viewModel.remove(provider) }) { Text("Remove") }
             }
         } else {
             OutlinedTextField(
                 value = state.input,
-                onValueChange = viewModel::onInputChange,
-                label = { Text("Groq API key") },
+                onValueChange = { viewModel.onInputChange(provider, it) },
+                label = { Text("${provider.name} API key") },
                 singleLine = true,
                 enabled = !state.checking,
                 visualTransformation = if (state.showInput) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 trailingIcon = {
-                    TextButton(onClick = viewModel::toggleShowInput) {
+                    TextButton(onClick = { viewModel.toggleShowInput(provider) }) {
                         Text(if (state.showInput) "Hide" else "Show")
                     }
                 },
@@ -90,18 +90,18 @@ fun GroqKeyEntry(
                             ?.toString()
                             ?.trim()
                         if (text.isNullOrEmpty()) {
-                            viewModel.showNote("Nothing to paste. Copy your key first.")
+                            viewModel.showNote(provider, "Nothing to paste. Copy your key first.")
                         } else {
-                            viewModel.onInputChange(text)
+                            viewModel.onInputChange(provider, text)
                         }
                     },
                 ) { Text("Paste") }
                 Button(
                     enabled = !state.checking && state.input.isNotBlank(),
-                    onClick = { viewModel.save(onSaved) },
+                    onClick = { viewModel.save(provider, onSaved) },
                 ) { Text("Check & save") }
                 if (state.hasKey) {
-                    TextButton(onClick = viewModel::cancelEdit) { Text("Cancel") }
+                    TextButton(onClick = { viewModel.cancelEdit(provider) }) { Text("Cancel") }
                 }
             }
             if (state.checking) {

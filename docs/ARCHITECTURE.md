@@ -56,8 +56,8 @@ flowchart TB
     end
     subgraph data["Data layer (shared)"]
         repos["Repositories<br/>History, Settings, Keys, Theme"]
-        providers["AI provider plug-ins (Strategy)<br/>Groq, Gemini, On-device, paid later"]
-        local[("Room DB, DataStore,<br/>audio files, Keystore")]
+        providers["AI provider plug-ins (Strategy)<br/>Groq, OpenAI, Gemini; on-device later"]
+        local[("History files (JSON + audio), DataStore,<br/>Keystore + Tink")]
     end
     screens --> vm
     overlay --> vm
@@ -149,7 +149,7 @@ bayan/
 ├── shared/              Kotlin Multiplatform (reusable on iOS later)
 │   ├── domain/          rules & use cases
 │   ├── data/            history DB, settings, key storage interface
-│   └── providers/       AI providers: Groq, Gemini, on-device, paid…
+│   └── providers/       AI providers: Groq, OpenAI, Gemini (on-device later)
 └── iosApp/              (later) iOS keyboard extension + app
 ```
 
@@ -212,7 +212,7 @@ Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (
 | UI | Jetpack Compose (Compose Multiplatform later) | Modern declarative UI |
 | Async | Coroutines + Flow | |
 | Networking | Ktor client | Works on Android + iOS |
-| Local database | Room (KMP) or SQLDelight | History items |
+| Local database | MVP: one JSON file + one audio file per recording, atomic writes (`FileRecordingRepository`); Room/SQLDelight later behind the same interface | History items |
 | Settings | DataStore | |
 | Background retries | WorkManager | Retry failed transcriptions (O36) |
 | API keys | Android Keystore + Google Tink (encrypted), excluded from backups | Only sent to its own provider over HTTPS (O41) |
@@ -246,3 +246,21 @@ Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (
 - **Screens:** MVVM with unidirectional data flow.
 - **Key patterns:** Strategy for AI providers, Repository, State machine for recording, Koin DI, Flow.
 - **Theming:** central design tokens; every theme has light + dark; lint + screenshot tests ensure nothing bypasses it.
+
+## 8. As built (MVP, December 2026)
+How the code is laid out today. The plan above still applies; this section names the real pieces.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Domain models and ports | `shared/.../domain/Models.kt`, `Ports.kt` | `Recording`, `AppSettings`, `ProviderId`, `LanguageHint`; interfaces `SpeechToTextProvider`, `TextCleanupProvider`, `ApiKeyStore`, `KeyValidator`, `SettingsRepository`, `RecordingRepository`, `TextSink` |
+| Processing | `shared/.../domain/usecase/ProcessRecordingUseCase.kt` | Reads settings → speech-to-text with the chosen engine → (optional) cleanup → saves → delivers (insert / clipboard per settings). Saves state before and after every network step (O36) |
+| History limit | `shared/.../domain/usecase/HistoryLimit.kt` | FIFO pruning that never removes recordings still in progress or waiting to retry |
+| Providers (Strategy) | `shared/.../data/openai/` (OpenAI-compatible base, used by Groq and OpenAI), `data/groq/`, `data/gemini/` | One class per engine and step; `ProviderRegistry` picks by `ProviderId`; `MultiKeyValidator` checks keys for all three |
+| Prompts | `shared/.../data/prompts/Prompts.kt` | Dictate and "Hey bot" Instruction prompts; `systemPrompt(mode, options)` adds language / Roman Urdu |
+| Theme | `shared/.../theme/` | Tokens for 4 themes × light/dark; `ThemeRepository` |
+| Recording | `androidApp/.../recording/` | Foreground `RecorderService` (audio straight to disk), `ProcessRecordingWorker` (WorkManager, one automatic retry), `RecoveryManager` (after a crash) |
+| Storage | `androidApp/.../data/` | `FileRecordingRepository` (atomic JSON + .m4a), `DataStoreSettingsRepository`, `QuoteService` (ZenQuotes, Settings footer only) |
+| Keys | `androidApp/.../security/` | `TinkApiKeyStore`: AES-256-GCM, master key in Android Keystore, excluded from backup |
+| Bubble and insertion | `androidApp/.../accessibility/`, `overlay/` | Accessibility service shows the bubble on text-field focus, drag-to-trash cancel, inserts at the cursor / copies (`TextInserter`) |
+| Screens | `androidApp/.../ui/` | Home (Try-it recorder, cards with player), Settings, Setup wizard; Koin modules in `di/AppModule.kt`, `ui/UiModule.kt`, `security/SecurityModule.kt` |
+| Build and release | `.github/workflows/release.yml`, `docs/RELEASING.md` | One manual "Release APK" workflow; nothing runs automatically |

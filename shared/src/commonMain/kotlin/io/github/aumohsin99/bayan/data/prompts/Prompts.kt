@@ -1,5 +1,7 @@
 package io.github.aumohsin99.bayan.data.prompts
 
+import io.github.aumohsin99.bayan.domain.CleanupOptions
+import io.github.aumohsin99.bayan.domain.LanguageHint
 import io.github.aumohsin99.bayan.domain.Mode
 
 /** System prompts for the text model. Language rules come from RUNBOOK O13, O24 and §5 (Urdu/mixed). */
@@ -51,4 +53,23 @@ fun detectMode(raw: String): Mode {
         normalized == trigger || normalized.startsWith("$trigger ")
     }
     return if (isInstruction) Mode.Instruction else Mode.Dictate
+}
+
+/**
+ * Full system prompt for the cleanup model: the base prompt for the mode, plus one line for the
+ * language the user chose in Settings (RUNBOOK §4, Roman Urdu option).
+ */
+fun systemPrompt(mode: Mode, options: CleanupOptions): String {
+    val base = when (mode) {
+        Mode.Dictate -> Prompts.DICTATE
+        Mode.Instruction -> Prompts.INSTRUCTION
+    }
+    return buildString {
+        append(base)
+        if (options.language == LanguageHint.English) append("\nThe speaker is using English.")
+        if (options.language == LanguageHint.Urdu && !options.romanUrdu) {
+            append("\nThe speaker is using Urdu; write in Urdu script.")
+        }
+        if (options.romanUrdu) append("\nWrite Urdu in Roman (Latin) letters, not Urdu script.")
+    }
 }
