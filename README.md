@@ -1,8 +1,8 @@
-# Voice App
+# Bayan
 
 **Speak in any app. Get clean, ready-to-send text, in English or Urdu.**
 
-Voice App puts a small floating mic on your Android screen whenever you're typing: in WhatsApp, Gmail, Slack, anywhere. Tap it, talk naturally, tap again, and well-punctuated, grammatically clean text is typed straight into the box and copied to your clipboard. Say *"Hey bot, make this polite"* and AI rewrites the message for you.
+Bayan puts a small floating mic on your Android screen whenever you're typing: in WhatsApp, Gmail, Slack, anywhere. Tap it, talk naturally, tap again, and well-punctuated, grammatically clean text is typed straight into the box and copied to your clipboard. Say *"Hey bot, make this polite"* and AI rewrites the message for you.
 
 Free, open source (GPL-3.0), and private by design: no accounts, no ads, no tracking, and your recordings never leave your phone except to the speech service *you* choose.
 
@@ -12,7 +12,7 @@ Free, open source (GPL-3.0), and private by design: no accounts, no ads, no trac
 
 ## Why this exists
 
-Built-in voice typing (Google, Samsung) struggles with punctuation, grammar and especially **Urdu** and mixed Urdu-English speech. The usual workaround is painful: open ChatGPT, explain the context, copy its answer, switch back, paste. Voice App removes every one of those steps.
+Built-in voice typing (Google, Samsung) struggles with punctuation, grammar and especially **Urdu** and mixed Urdu-English speech. The usual workaround is painful: open ChatGPT, explain the context, copy its answer, switch back, paste. Bayan removes every one of those steps.
 
 ## Features
 
@@ -43,7 +43,7 @@ flowchart LR
         whisper["On-device Whisper<br/>(optional download)"]
         keys[("API keys<br/>encrypted with Android Keystore")]
         theme["Theme system<br/>(app + bubble)"]
-        app["Voice App screens<br/>home cards, settings"]
+        app["Bayan screens<br/>home cards, settings"]
 
         bubble --> rec
         rec -->|"audio saved every ~1 s"| store

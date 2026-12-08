@@ -1,4 +1,4 @@
-# Voice App — Progress Tracker (Done / To Do)
+# Bayan — Progress Tracker (Done / To Do)
 
 ## ✅ Done
 - [x] 2026-12-07 — Project kicked off; created RUNBOOK.md and PROGRESS.md

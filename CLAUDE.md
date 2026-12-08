@@ -1,9 +1,9 @@
-# CLAUDE.md: guide for AI agents working on Voice App
+# CLAUDE.md: guide for AI agents working on Bayan
 
 Read this file before doing anything in this repository. It is the single reference point for AI coding agents (Claude Code and others). Humans: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What this project is
-Voice App is an open-source (GPL-3.0) Android app, iOS later. A floating bubble appears over any app when a text box is focused; the user taps it, speaks, and clean AI-formatted text (English/Urdu) is typed into the box and copied to the clipboard. Saying "Hey bot …" turns the speech into an instruction for the AI.
+Bayan is an open-source (GPL-3.0) Android app, iOS later. A floating bubble appears over any app when a text box is focused; the user taps it, speaks, and clean AI-formatted text (English/Urdu) is typed into the box and copied to the clipboard. Saying "Hey bot …" turns the speech into an instruction for the AI.
 
 **Current status: design phase.** No app code yet. Check [docs/PROGRESS.md](docs/PROGRESS.md) for what is done and what is next.
 
