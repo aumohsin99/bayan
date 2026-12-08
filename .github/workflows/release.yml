@@ -76,7 +76,7 @@ jobs:
           ORG_GRADLE_PROJECT_BAYAN_KEY_PASSWORD: ${{ secrets.BAYAN_KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_NAME: ${{ inputs.version }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew --no-configuration-cache :shared:allTests :androidApp:testReleaseUnitTest :androidApp:assembleRelease
+        run: ./gradlew --no-configuration-cache :shared:allTests :androidApp:testDebugUnitTest :androidApp:assembleRelease
 
       - name: Verify signature and name the APK
         run: |
