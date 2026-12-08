@@ -4,7 +4,7 @@
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   BAYAN_KEYSTORE_BASE64   the release keystore (.jks), base64-encoded
 #   BAYAN_KEYSTORE_PASSWORD keystore password
-#   BAYAN_KEY_ALIAS         key alias (bayan)
+#   (key alias is "bayan", set in the workflow)
 #   BAYAN_KEY_PASSWORD      key password
 name: Release APK
 
@@ -72,7 +72,7 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_BAYAN_KEYSTORE: ${{ runner.temp }}/bayan-release.jks
           ORG_GRADLE_PROJECT_BAYAN_KEYSTORE_PASSWORD: ${{ secrets.BAYAN_KEYSTORE_PASSWORD }}
-          ORG_GRADLE_PROJECT_BAYAN_KEY_ALIAS: ${{ secrets.BAYAN_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_BAYAN_KEY_ALIAS: bayan  # not secret; as a secret it masked the word "bayan" in all logs
           ORG_GRADLE_PROJECT_BAYAN_KEY_PASSWORD: ${{ secrets.BAYAN_KEY_PASSWORD }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_NAME: ${{ inputs.version }}
           ORG_GRADLE_PROJECT_BAYAN_VERSION_CODE: ${{ github.run_number }}
@@ -83,7 +83,8 @@ jobs:
           APK=androidApp/build/outputs/apk/release/androidApp-release.apk
           test -f "$APK" || { echo "::error::Signed APK not found"; ls -R androidApp/build/outputs/apk; exit 1; }
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          echo "Using build-tools: $BT"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" || { echo "::error::apksigner verification failed"; exit 1; }
           mkdir -p dist
           cp "$APK" "dist/bayan-v$VERSION.apk"
           (cd dist && sha256sum "bayan-v$VERSION.apk" > "bayan-v$VERSION.apk.sha256")
