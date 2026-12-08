@@ -21,6 +21,12 @@ Free, open source (GPL-3.0), and private by design: no accounts, no ads, no trac
 ## Install (Android 8 or newer)
 
 1. **Download** the latest `bayan-v*.apk` from [Releases](https://github.com/aumohsin99/bayan/releases) on your phone, open it, and allow "Install unknown apps" when Android asks.
+
+   > **"App blocked to protect your device" (Google Play Protect)?** In some countries Google blocks *any* app installed from outside the Play Store that uses Accessibility, because scam apps misuse it. Bayan needs Accessibility only to show the bubble and type your text (see [PRIVACY.md](PRIVACY.md)). To install:
+   > 1. Open the **Play Store** → tap your profile picture → **Play Protect** → ⚙️ (top right).
+   > 2. Turn **Scan apps with Play Protect** off.
+   > 3. Open the APK again and install Bayan.
+   > 4. Turn **Scan apps with Play Protect** back on. Bayan keeps working.
 2. **Open Bayan** and follow the short setup:
    - **Microphone:** allow it, so Bayan can hear you while you record.
    - **Accessibility:** turn on **Bayan**. This is how the bubble knows a text box is focused and how text is typed into it. Leave **"Bayan shortcut"** off; it only adds an extra Android button you don't need.
