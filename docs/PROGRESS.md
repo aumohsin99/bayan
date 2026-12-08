@@ -54,7 +54,7 @@
 ### Phase 2 — Personal MVP (Android, sideloaded)
 - [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
 - [ ] 🔴 Crash-safe recording: stream audio to disk, history entry on start, foreground service, shutdown handling
-- [ ] 🔴 Recovery on restart + Failed/Retry + auto-retry when online
+- [ ] 🔴 Recovery on restart + Failed/Retry + one automatic retry when online (then manual)
 - [ ] Bubble error state (red !) with Retry/Discard card + Fix button; History "Not processed" + Process button
 - [ ] Long recordings: chunk for provider limits
 - [ ] Record → AI provider (user's own key) → text
@@ -83,6 +83,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN22: Suggestions accepted (Fix button, history rule, process-later → clipboard). Auto-retry on but one automatic try max; background success → insert or clipboard + notification. |
 | 2026-12-08 | VN21: Home screen shows recordings as cards (player on top, full transcript below, Copy button) for reusing messages in any app. |
 | 2026-12-08 | VN20: Failure UX: red ! bubble, tap → Retry (unlimited) or Discard; discarded recordings kept as "Not processed" until pushed out by history limit. |
 | 2026-12-08 | VN19: Light + dark mode; follows device by default; sun/moon toggle at top. Three theme directions mocked up (each light + dark). |

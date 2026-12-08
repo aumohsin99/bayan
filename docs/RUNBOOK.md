@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN21)
+> Last updated: 2026-12-07 (after VN22)
 
 ---
 
@@ -85,7 +85,7 @@ One mic button. The AI decides the mode from what was said; the user never has t
 | Insert behaviour | Auto-insert / Review before inserting | **Auto-insert** |
 | Recording gesture | Tap to start, tap to stop / Hold to talk | _proposed: Tap/tap_ |
 | Copy to clipboard | Also copy the latest transcript to the clipboard: On / Off (O37) | **On** |
-| Auto-retry failed transcriptions | Retry automatically when internet returns: On / Off (O36) | **On** |
+| Auto-retry failed transcriptions | Retry automatically **once** when internet returns: On / Off (O36) | **On** (1 automatic try max; manual Retry stays unlimited) |
 | Save history | On / Off | **On** (audio + text) |
 | What to save | Audio + transcript / Transcript only | **Audio + transcript** |
 | History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
@@ -165,16 +165,16 @@ Bubble appears when typing → tap → recording → tap again → text is **typ
 3. **Keep recording in the background.** A foreground service (with the usual notification) so Android doesn't kill the recording if you switch apps or the screen turns off.
 4. **Phone shutting down / battery about to die.** The app listens for Android's "shutting down" and "battery low" signals and closes the audio file properly. On a sudden power cut with no warning, at most the last ~1 second may be lost; everything before it is on disk.
 5. **Recovery on next start.** When the app (or phone) starts again, it scans for unfinished recordings, repairs the audio file and shows them as **"Recovered, not transcribed yet"** with a **Transcribe** button.
-6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept. **Automatic retry when internet comes back is on by default** (setting).
+6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept. **Automatic retry when internet comes back is on by default, but only one automatic attempt per recording** (VN22). If that one try fails too, the bubble keeps its red "!" and the user decides: Retry (unlimited, manual) or Discard.
 
 ### What the user sees when something fails (O43, VN20)
 1. The bubble turns into a **red "!"** (white bubble, red ring), clearly different from the solid orange "recording" bubble.
 2. **Tap it** → a small card next to the bubble: the reason in plain words ("No internet connection. Your 0:42 recording is saved.") and two buttons:
    - **Retry**: process the same recording again. Unlimited: works every time it's tapped; while retrying the bubble shows dots.
    - **Discard**: stop processing. The bubble goes back to normal, ready for a new recording. The recording is **not deleted**: it stays in History as **"Not processed"** with a **Process** button.
-3. If the reason needs a fix (invalid key, daily limit reached), the card also shows a **Fix** button (e.g. "Update key") so Retry isn't a pointless loop.
+3. If the reason needs a fix (invalid key, daily limit reached), the card also shows a **Fix** button (e.g. "Update key") so Retry isn't a pointless loop (confirmed VN22).
 4. **History screen:** "Not processed" items show a badge and a **Process** button; processing later works exactly like a normal recording (text is copied to the clipboard, since the original text box is gone).
-5. Open question: if auto-retry succeeds in the background before the user taps anything, insert into the same text box if it's still open; otherwise copy to the clipboard + a notification "Your message is ready".
+5. **If the one automatic retry succeeds** before the user taps anything: the text is typed into the same text box if it's still open; otherwise it's copied to the clipboard and a notification says "Your message is ready" (decided VN22).
 7. **Long recordings work.** A 5-minute (or longer) recording is split into chunks for the AI provider if it is above the provider's file-size limit, then the text is joined back together.
 8. **History limit and unfinished work.** Items still **waiting to be retried** (Failed/Recovered) are never removed by the FIFO limit. Once the user taps **Discard**, the item becomes **"Not processed"**: it stays in History with a **Process** button and counts toward the limit like any other item, so it is removed when the limit pushes it out (VN20).
 9. **Insert fails? Text is still safe.** If the text field closed or insertion failed, the transcript stays in History (and on the clipboard if O37 is on).
@@ -562,6 +562,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
 | 2026-12-08 | Home screen = recording cards (player, full transcript, Copy) | VN21 |
+| 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |
 | 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
 | 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
@@ -588,5 +589,5 @@ Safety measures built into the backend:
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
 17. ~~Clipboard default?~~ → On (VN13)
 19. Theme direction: A Calm Teal / B Midnight / C Ink & Saffron (mockups on the design canvas)
-20. Auto-retry success in the background: insert if the same text box is still open, else clipboard + notification? (§2b)
-18. ~~Auto-retry default?~~ → On (VN13)
+20. ~~Auto-retry success in background?~~ → Insert if same box open, else clipboard + notification (VN22)
+18. ~~Auto-retry default?~~ → On, one automatic try max (VN13, VN22)
