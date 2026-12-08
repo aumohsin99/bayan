@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN16)
+> Last updated: 2026-12-07 (after VN18)
 
 ---
 
@@ -52,6 +52,7 @@
 | O38 | **Simple by default, powerful when wanted.** Setup is easy for non-technical people (out of the box: bubble → tap → record → text typed at the cursor + copied to clipboard). Advanced users can configure and experiment with everything (speech engine, cleanup, providers, models…) inside the app | VN15 |
 | O39 | **On-device Whisper models are not shipped inside the app.** They are downloaded only if the user chooses on-device speech, with size, speed and accuracy shown before download; can be deleted anytime | VN16 |
 | O40 | **On-device model is plug and play:** tap Download → the app downloads, verifies, loads and switches to it automatically. **No further setup** by the user | VN17 |
+| O41 | **API keys stored securely on the phone only:** encrypted with the Android Keystore, excluded from backups, never logged or shown in full, sent only to the chosen provider over HTTPS. Key setup must be quick and guided | VN18 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -235,6 +236,36 @@ Mic → record audio (on device) → upload to backend
   6. Before downloading, the app checks free storage and warns if the phone is likely too slow for the chosen size.
 - Note: on-device covers **speech → text** only. Text cleanup still uses the cloud key unless cleanup is off (the "Most private" preset turns it off). An on-device cleanup model could be a later experiment.
 - Default users (Groq) never download anything extra.
+
+### 3.4d Getting and storing API keys (O41, VN18)
+
+**Getting a key** (steps as of Dec 2026; re-check when writing the in-app guide):
+
+| | Groq | Google Gemini (AI Studio) |
+|---|---|---|
+| Steps | 1. Open console.groq.com → 2. Sign in (Google, GitHub or email) → 3. "API Keys" → 4. "Create API Key", give it a name → 5. Copy (shown only once) → paste in Voice App | 1. Open aistudio.google.com → 2. Sign in with a Google account → 3. Accept terms → 4. "Get API key" → "Create API key" (a Google Cloud project is created for you) → 5. Copy → paste in Voice App |
+| Tech-savvy user | ~1–2 min | ~1–2 min |
+| Non-technical user (with our guide) | ~3–5 min | ~3–7 min |
+| Card needed? | No | No (free tier); availability varies by country |
+
+**Making it easier in the app:**
+- "Get my free key" button opens the right page directly.
+- When the user comes back, the app notices a key on the clipboard: "Use the key you just copied?" → one tap. The app then clears it from the clipboard.
+- The key is tested immediately: "✅ Key works" or a plain-language error.
+- Step-by-step screenshots in the guide; a short video later.
+- Advice shown: keep the account **free, with no billing attached**, so a leaked key can never cost money.
+
+**Storing the key securely:**
+| Measure | What it means |
+|---------|---------------|
+| **Android Keystore** encryption | The key is encrypted with a secret held in the phone's secure hardware chip. The encrypted key sits in the app's private storage; without that hardware secret it's unreadable (implemented with Google Tink + Keystore) |
+| App-private storage | Other apps can't access Voice App's files |
+| **Excluded from backups** | Not included in Android/Google backups or device transfers (fits "no cloud", O34) |
+| Never shown in full | Settings shows only `gsk_••••••3f2a`; "Replace" and "Delete" buttons |
+| Never logged / exported | Not in logs, crash reports, debug info or history exports |
+| Sent only to its provider | Only over HTTPS to Groq/Google, nowhere else; no server of ours |
+
+- **What it doesn't protect against:** a rooted or malware-infected phone. If a phone is lost or a key leaks: delete the key in the Groq/Google console and create a new one (the app's guide explains how).
 
 ### 3.5 Backend
 > **Updated VN7:** no backend for now — BYOK, phone talks to the AI provider directly (§5.3). The text below applies only if we later run a shared service.
@@ -504,6 +535,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Simple by default (wizard, basic settings, presets); advanced settings for experimenting | VN15 |
 | 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
+| 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |

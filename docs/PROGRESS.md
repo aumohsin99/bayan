@@ -33,6 +33,7 @@
 - [x] Requirement: simple by default, advanced settings for experimenting (O38) (VN15)
 - [x] Decision: Whisper models downloaded on demand, not bundled (O39) (VN16)
 - [x] Requirement: model download is plug and play, no extra setup (O40) (VN17)
+- [x] Requirement: secure key storage + quick guided key setup (O41) (VN18)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -58,7 +59,8 @@
 - [ ] Insert text into the focused field
 - [ ] English + Urdu
 - [ ] Dictate + Instruction modes
-- [ ] Setup wizard (mic, overlay, Accessibility, Groq key with guide + check, test box)
+- [ ] Setup wizard (mic, overlay, Accessibility, Groq key with guide + clipboard detect + check, test box)
+- [ ] Secure key storage: Keystore + Tink, backup exclusion, masking, no logging
 - [ ] Settings: Basic + Advanced levels, presets, reset to recommended
 - [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
 - [ ] History screen: play audio, copy text, copy/share audio, re-insert, delete; FIFO queue removes oldest beyond limit
@@ -76,6 +78,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN18: Key setup effort documented (Groq/Gemini ~1–2 min techie, ~3–7 min non-tech); secure storage design (Keystore, no backups, masked). |
 | 2026-12-08 | VN17: On-device model must be plug and play: download → verify → auto-switch, no setup. |
 | 2026-12-08 | VN16: Whisper size/speed explained; models downloaded on demand only for users who pick on-device speech. |
 | 2026-12-08 | VN15: Simple by default (bubble → text at cursor + clipboard, setup wizard), advanced settings and presets for experimenting. |

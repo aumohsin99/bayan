@@ -126,7 +126,7 @@ Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (
 | Local database | Room (KMP) or SQLDelight | History items |
 | Settings | DataStore | |
 | Background retries | WorkManager | Retry failed transcriptions (O36) |
-| API keys | Android Keystore (encrypted) | Never leaves the phone |
+| API keys | Android Keystore + Google Tink (encrypted), excluded from backups | Only sent to its own provider over HTTPS (O41) |
 | DI | Koin | |
 | On-device speech | whisper.cpp (via JNI) or sherpa-onnx | Optional provider |
 | Tests | JUnit, Turbine (Flow), Compose UI tests | |
