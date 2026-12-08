@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN15)
+> Last updated: 2026-12-07 (after VN16)
 
 ---
 
@@ -50,6 +50,7 @@
 | O36 | 🔴 **NEVER lose a voice recording.** Whatever happens (app crash, no internet, AI error, phone switched off, battery dies), the audio recorded so far is saved and can be transcribed later. **Top-priority requirement** | VN12 |
 | O37 | Setting: **copy the latest transcript to the clipboard** (on/off), in addition to inserting it | VN12 |
 | O38 | **Simple by default, powerful when wanted.** Setup is easy for non-technical people (out of the box: bubble → tap → record → text typed at the cursor + copied to clipboard). Advanced users can configure and experiment with everything (speech engine, cleanup, providers, models…) inside the app | VN15 |
+| O39 | **On-device Whisper models are not shipped inside the app.** They are downloaded only if the user chooses on-device speech, with size, speed and accuracy shown before download; can be deleted anytime | VN16 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -209,6 +210,26 @@ Mic → record audio (on device) → upload to backend
 - **Plan:** offer it as a setting: **Speech engine** (Groq cloud / On-device Whisper / Android built-in) × **Cleanup** (Groq LLM / Gemini / Off). Each with pros/cons (O35).
 - **Extra savings regardless of engine:** Whisper already adds basic punctuation, so cleanup can be **skipped for short simple messages** or turned off; "Hey bot" is detected locally in the transcript, so an LLM is only asked when needed.
 - **Decision rule:** the bake-off (Phase 0) compares on-device Whisper small/medium vs Groq large-v3 on real Urdu/English/mixed samples. If on-device quality is close enough, make B the default.
+
+### 3.4c On-device Whisper: size, speed, packaging (VN16)
+- **Whisper is one open-source model that can run in two places:** remotely (Groq runs it on their servers) or locally (whisper.cpp runs it on the phone). Same model family, different location.
+- **The engine is small; the model files are big.** whisper.cpp engine ≈ a few MB. Models (whisper.cpp format; "quantized" = compressed versions with small quality loss):
+
+| Model | Download size | Urdu quality (expected) | Speed on phone (rough estimate, to be measured) |
+|-------|---------------|-------------------------|--------------------------------------------------|
+| tiny | ~75 MB (~30–40 MB compressed) | Poor | Faster than real time |
+| base | ~140 MB (~60 MB compressed) | Weak | Faster than real time |
+| small | ~465 MB (~190 MB compressed) | OK | Around real time on newer phones (1 min audio ≈ 15–60 s) |
+| medium | ~1.5 GB (~500 MB compressed) | Good | Slower than real time; heavy |
+| large-v3-turbo | ~1.6 GB (~550 MB compressed) | Good (close to large) | Slow on most phones; flagships only |
+| large-v3 (what Groq runs) | ~3 GB | Best | Too slow/heavy for phones |
+
+- Numbers are estimates: real speed and battery use will be measured in the bake-off on actual phones.
+- **Packaging decision:** the app ships **without** any Whisper model (app stays small, roughly 15–30 MB). When a user picks on-device speech (Advanced settings or the "Most private" preset):
+  1. Show model options with size, expected Urdu quality and speed (pros/cons card, O35).
+  2. Download (Wi-Fi only by default), show progress, verify the file.
+  3. Use it offline from then on; a **Delete model** button frees the space.
+- Default users (Groq) never download anything extra.
 
 ### 3.5 Backend
 > **Updated VN7:** no backend for now — BYOK, phone talks to the AI provider directly (§5.3). The text below applies only if we later run a shared service.
@@ -476,6 +497,7 @@ Safety measures built into the backend:
 | 2026-12-07 | Copy-to-clipboard setting | VN12 |
 | 2026-12-07 | Clipboard copy and auto-retry both On by default | VN13 |
 | 2026-12-08 | Simple by default (wizard, basic settings, presets); advanced settings for experimenting | VN15 |
+| 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
