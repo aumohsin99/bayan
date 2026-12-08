@@ -33,7 +33,7 @@ Build: `.\gradlew.bat assembleDebug` · Tests: `.\gradlew.bat :shared:allTests :
 | 6 | Integration: Koin wiring, MainActivity → setup or home, bubble Retry/Discard wired, history limit applied after each save | all | `di/AppModule.kt`, `MainActivity.kt`, `BayanApp.kt` | ⏳ next |
 | 7 | Install on the maintainer's phone; enter Groq key in the app; test English, Urdu, mixed, "Hey bot" | — | — | ⏳ |
 | 8 | Reliability tests (RUNBOOK §2b): kill app mid-recording, airplane mode, reboot, 10-min recording; chunking for long audio (Groq 25 MB limit) | O36 | `androidApp/src/test`, `androidApp/src/androidTest` | ⏳ |
-| 9 | CI (GitHub Actions: build + tests on every PR), lint rule against hard-coded colors, screenshot tests per theme × light/dark | O48 | `.github/workflows/`, lint module | ⏳ |
+| 9 | CI ✅ (PR build + tests; manual "Release APK" workflow, see RELEASING.md); still to do: lint rule against hard-coded colors, screenshot tests per theme × light/dark | O48 | `.github/workflows/`, lint module | ⏳ |
 | 10 | Basic/Advanced settings, presets, language and Roman Urdu options, bubble color/size, hold-to-talk gesture | O9, O38, O42 | `ui/settings/` | ⏳ |
 
 ## How the work is split (for agents)

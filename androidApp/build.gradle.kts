@@ -14,15 +14,31 @@ android {
         applicationId = "io.github.aumohsin99.bayan"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes these for releases; local builds use the defaults.
+        versionCode = providers.gradleProperty("BAYAN_VERSION_CODE").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("BAYAN_VERSION_NAME").orNull ?: "0.1.0"
+    }
+
+    // Release signing: values come from the user's ~/.gradle/gradle.properties, never from the repo.
+    val keystorePath = providers.gradleProperty("BAYAN_KEYSTORE").orNull
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = providers.gradleProperty("BAYAN_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("BAYAN_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("BAYAN_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
+            // R8 off until keep rules for Koin, Tink and kotlinx.serialization are written and tested.
             optimization {
-                enable = true
+                enable = false
             }
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

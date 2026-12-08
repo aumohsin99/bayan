@@ -53,7 +53,7 @@
 - [ ] Lint rule against hard-coded colors, screenshot-test setup
 - [x] GitHub repo created; renamed to **bayan** (VN25). Make public: maintainer's call
 - [x] Scaffold Android project (Gradle 9.6, AGP 9.5.3, Kotlin 2.2.10, androidApp + shared KMP); no backend (VN25)
-- [ ] CI (GitHub Actions)
+- [x] CI: build + tests on every PR; manual "Release APK" workflow (VN25)
 
 ### Phase 2 — Personal MVP (Android, sideloaded)
 - [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
