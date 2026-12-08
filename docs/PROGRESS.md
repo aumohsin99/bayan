@@ -34,6 +34,8 @@
 - [x] Decision: Whisper models downloaded on demand, not bundled (O39) (VN16)
 - [x] Requirement: model download is plug and play, no extra setup (O40) (VN17)
 - [x] Requirement: secure key storage + quick guided key setup (O41) (VN18)
+- [x] Requirement: light + dark mode, follow device, sun/moon toggle (O42) (VN19)
+- [ ] Pick theme direction (A / B / C) from design canvas mockups
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -78,6 +80,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN19: Light + dark mode; follows device by default; sun/moon toggle at top. Three theme directions mocked up (each light + dark). |
 | 2026-12-08 | VN18: Key setup effort documented (Groq/Gemini ~1–2 min techie, ~3–7 min non-tech); secure storage design (Keystore, no backups, masked). |
 | 2026-12-08 | VN17: On-device model must be plug and play: download → verify → auto-switch, no setup. |
 | 2026-12-08 | VN16: Whisper size/speed explained; models downloaded on demand only for users who pick on-device speech. |

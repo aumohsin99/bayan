@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN18)
+> Last updated: 2026-12-07 (after VN19)
 
 ---
 
@@ -53,6 +53,7 @@
 | O39 | **On-device Whisper models are not shipped inside the app.** They are downloaded only if the user chooses on-device speech, with size, speed and accuracy shown before download; can be deleted anytime | VN16 |
 | O40 | **On-device model is plug and play:** tap Download → the app downloads, verifies, loads and switches to it automatically. **No further setup** by the user | VN17 |
 | O41 | **API keys stored securely on the phone only:** encrypted with the Android Keystore, excluded from backups, never logged or shown in full, sent only to the chosen provider over HTTPS. Key setup must be quick and guided | VN18 |
+| O42 | **Light and dark mode.** By default the app **follows the device theme**. A **sun/moon button** in the top corner of the app switches light ↔ dark with one tap (sun shown in dark mode, moon in light mode). Settings › Theme: Follow device / Light / Dark | VN19 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -88,6 +89,7 @@ One mic button. The AI decides the mode from what was said; the user never has t
 | History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
 | AI provider | Groq (cloud, free key) / Gemini (cloud, free key) / On-device (offline, private) / paid providers | **Groq** |
 | API key | Per provider, stored encrypted on the phone | — |
+| Theme | Follow device / Light / Dark (also the sun/moon button on screen) | **Follow device** |
 | Language | Auto-detect / English / Urdu | Auto-detect |
 | Roman Urdu output | On / Off | Off |
 | Clear history | Button | — |
@@ -132,7 +134,7 @@ Bubble appears when typing → tap → recording → tap again → text is **typ
 ### Settings in two levels
 | Level | Shown by default? | Contains |
 |-------|-------------------|----------|
-| **Basic** | Yes | Language, insert behaviour (auto/review), recording gesture, copy to clipboard, history size, API key |
+| **Basic** | Yes | Theme, language, insert behaviour (auto/review), recording gesture, copy to clipboard, history size, API key |
 | **Advanced** | Behind "Show advanced settings" | Speech engine (cloud / on-device / Android built-in), cleanup (Groq / Gemini / off), provider & model choice, on-device model size, "Hey bot" trigger words, prompt tweaks, chunk size for long recordings, auto-retry, debug info (timings, which engine was used) |
 
 - **Presets** for one-tap configuration: **Recommended** (default), **Most private** (on-device, nothing leaves the phone), **Fastest**, **Best accuracy**.
@@ -535,6 +537,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Simple by default (wizard, basic settings, presets); advanced settings for experimenting | VN15 |
 | 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
+| 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
 | 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
@@ -559,4 +562,5 @@ Safety measures built into the backend:
 15. ~~On-device?~~ → User option in Settings (VN10)
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
 17. ~~Clipboard default?~~ → On (VN13)
+19. Theme direction: A Calm Teal / B Midnight / C Ink & Saffron (mockups on the design canvas)
 18. ~~Auto-retry default?~~ → On (VN13)
