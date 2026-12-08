@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN19)
+> Last updated: 2026-12-07 (after VN20)
 
 ---
 
@@ -54,6 +54,7 @@
 | O40 | **On-device model is plug and play:** tap Download → the app downloads, verifies, loads and switches to it automatically. **No further setup** by the user | VN17 |
 | O41 | **API keys stored securely on the phone only:** encrypted with the Android Keystore, excluded from backups, never logged or shown in full, sent only to the chosen provider over HTTPS. Key setup must be quick and guided | VN18 |
 | O42 | **Light and dark mode.** By default the app **follows the device theme**. A **sun/moon button** in the top corner of the app switches light ↔ dark with one tap (sun shown in dark mode, moon in light mode). Settings › Theme: Follow device / Light / Dark | VN19 |
+| O43 | **Failure UX on the bubble:** if processing fails, the bubble shows a **red "!"**. Tapping it shows the reason and two choices: **Retry** (unlimited, as many times as the user wants) or **Discard** (stop processing; the bubble is ready for a new recording). A discarded recording is **kept in History as "Not processed"** with a **Process** button for later | VN20 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -151,9 +152,18 @@ Bubble appears when typing → tap → recording → tap again → text is **typ
 3. **Keep recording in the background.** A foreground service (with the usual notification) so Android doesn't kill the recording if you switch apps or the screen turns off.
 4. **Phone shutting down / battery about to die.** The app listens for Android's "shutting down" and "battery low" signals and closes the audio file properly. On a sudden power cut with no warning, at most the last ~1 second may be lost; everything before it is on disk.
 5. **Recovery on next start.** When the app (or phone) starts again, it scans for unfinished recordings, repairs the audio file and shows them as **"Recovered, not transcribed yet"** with a **Transcribe** button.
-6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept, with **Retry**. **Automatic retry when internet comes back is on by default** (setting).
+6. **Transcription failures keep the audio.** No internet, provider down, key invalid, daily limit hit → status **Failed**, audio kept. **Automatic retry when internet comes back is on by default** (setting).
+
+### What the user sees when something fails (O43, VN20)
+1. The bubble turns into a **red "!"** (white bubble, red ring), clearly different from the solid orange "recording" bubble.
+2. **Tap it** → a small card next to the bubble: the reason in plain words ("No internet connection. Your 0:42 recording is saved.") and two buttons:
+   - **Retry**: process the same recording again. Unlimited: works every time it's tapped; while retrying the bubble shows dots.
+   - **Discard**: stop processing. The bubble goes back to normal, ready for a new recording. The recording is **not deleted**: it stays in History as **"Not processed"** with a **Process** button.
+3. If the reason needs a fix (invalid key, daily limit reached), the card also shows a **Fix** button (e.g. "Update key") so Retry isn't a pointless loop.
+4. **History screen:** "Not processed" items show a badge and a **Process** button; processing later works exactly like a normal recording (text is copied to the clipboard, since the original text box is gone).
+5. Open question: if auto-retry succeeds in the background before the user taps anything, insert into the same text box if it's still open; otherwise copy to the clipboard + a notification "Your message is ready".
 7. **Long recordings work.** A 5-minute (or longer) recording is split into chunks for the AI provider if it is above the provider's file-size limit, then the text is joined back together.
-8. **History limit never deletes unfinished work.** The FIFO limit (default 10) only removes **completed** items. Recordings that are Saved/Failed/Recovered stay until transcribed or deleted by you.
+8. **History limit and unfinished work.** Items still **waiting to be retried** (Failed/Recovered) are never removed by the FIFO limit. Once the user taps **Discard**, the item becomes **"Not processed"**: it stays in History with a **Process** button and counts toward the limit like any other item, so it is removed when the limit pushes it out (VN20).
 9. **Insert fails? Text is still safe.** If the text field closed or insertion failed, the transcript stays in History (and on the clipboard if O37 is on).
 
 ### Testing it (must pass before release)
@@ -538,6 +548,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
+| 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
 | 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
@@ -563,4 +574,5 @@ Safety measures built into the backend:
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
 17. ~~Clipboard default?~~ → On (VN13)
 19. Theme direction: A Calm Teal / B Midnight / C Ink & Saffron (mockups on the design canvas)
+20. Auto-retry success in the background: insert if the same text box is still open, else clipboard + notification? (§2b)
 18. ~~Auto-retry default?~~ → On (VN13)

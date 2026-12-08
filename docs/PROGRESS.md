@@ -35,6 +35,7 @@
 - [x] Requirement: model download is plug and play, no extra setup (O40) (VN17)
 - [x] Requirement: secure key storage + quick guided key setup (O41) (VN18)
 - [x] Requirement: light + dark mode, follow device, sun/moon toggle (O42) (VN19)
+- [x] Requirement: failure UX on bubble: red !, Retry/Discard, "Not processed" in History (O43) (VN20)
 - [ ] Pick theme direction (A / B / C) from design canvas mockups
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
@@ -53,6 +54,7 @@
 - [ ] Floating draggable edge tile on text-field focus (tap/tap or hold-to-talk, per setting)
 - [ ] 🔴 Crash-safe recording: stream audio to disk, history entry on start, foreground service, shutdown handling
 - [ ] 🔴 Recovery on restart + Failed/Retry + auto-retry when online
+- [ ] Bubble error state (red !) with Retry/Discard card + Fix button; History "Not processed" + Process button
 - [ ] Long recordings: chunk for provider limits
 - [ ] Record → AI provider (user's own key) → text
 - [ ] Copy-to-clipboard option (default On)
@@ -80,6 +82,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN20: Failure UX: red ! bubble, tap → Retry (unlimited) or Discard; discarded recordings kept as "Not processed" until pushed out by history limit. |
 | 2026-12-08 | VN19: Light + dark mode; follows device by default; sun/moon toggle at top. Three theme directions mocked up (each light + dark). |
 | 2026-12-08 | VN18: Key setup effort documented (Groq/Gemini ~1–2 min techie, ~3–7 min non-tech); secure storage design (Keystore, no backups, masked). |
 | 2026-12-08 | VN17: On-device model must be plug and play: download → verify → auto-switch, no setup. |
