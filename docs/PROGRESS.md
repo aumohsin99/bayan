@@ -35,7 +35,7 @@
 - [x] Overlay vs keyboard → bubble first, keyboard later
 - [ ] Confirm framework (Kotlin + KMP proposed) — see ARCHITECTURE.md
 - [x] Backend → none for now (BYOK, VN7)
-- [ ] STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper on real Urdu/English/mixed samples
+- [ ] STT bake-off (free first): Groq Whisper large-v3, Gemini, on-device Whisper (small/medium), Android built-in, on real Urdu/English/mixed samples; also measure on-phone speed and battery for 1- and 5-min recordings
 - [ ] Sketch screens: onboarding & permissions, settings, bubble, recording state
 - [ ] Final architecture sign-off
 
@@ -71,6 +71,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN14: Asked if STT can be local/deterministic. Answer: STT is AI too, but hybrid (on-device STT + cloud text cleanup) is feasible; added as an option to test. New rule: confirm before every push. |
 | 2026-12-07 | VN13: Clipboard copy and auto-retry both On by default. |
 | 2026-12-07 | VN12: Top-priority requirement — never lose a recording (save while recording, recover, retry). Copy-to-clipboard setting. |
 | 2026-12-07 | VN11: Requirement added: Settings explain pros/cons of every option. Architecture & design-patterns guide written (ARCHITECTURE.md). |

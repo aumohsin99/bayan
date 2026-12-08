@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN12)
+> Last updated: 2026-12-07 (after VN14)
 
 ---
 
@@ -168,6 +168,22 @@ Mic → record audio (on device) → upload to backend
 - **LLM for polishing/composing:** free open models on Groq / Gemini free by default; Claude / GPT optional — pluggable.
 - Keep the providers swappable behind one interface (no lock-in; easy to add languages).
 - Target: under ~2–3 seconds from end of speech to text appearing.
+
+### 3.4b Hybrid option: speech-to-text on the phone, text cleanup in the cloud (VN14)
+- **Fact check:** speech-to-text is **not deterministic**. All good modern speech recognition (Whisper, Google's, Samsung's) is itself an AI model that *guesses* the most likely words. Older non-AI methods were much worse and have no usable Urdu.
+- **But the idea is valid:** run the speech AI **on the phone** and send only the **text** to a cloud LLM for punctuation and grammar.
+
+| Pipeline | Calls to cloud | What leaves the phone | Accuracy (Urdu) | Speed | Works offline? |
+|----------|----------------|-----------------------|-----------------|-------|----------------|
+| A. Cloud STT + cloud cleanup (current default) | 2 | Audio + text | Best (Whisper large-v3) | ~1–3 s | No |
+| **B. On-device STT + cloud cleanup** (hybrid) | 1 (text only, tiny) | Text only | Lower (phone-sized Whisper); LLM fixes grammar but **can't fix wrongly heard words** | Slower on long recordings; uses battery | Transcript yes; cleanup when online |
+| C. On-device STT, no cleanup | 0 | Nothing | Lowest | Slower | Fully |
+| D. Android's built-in recognizer + cloud cleanup | 1 | Audio goes to Google (unless on-device language pack) + text | The quality the user dislikes, though cleanup helps | Fast | Partly |
+
+- "Python libraries" for speech (e.g. SpeechRecognition) are only wrappers around these same engines, and Python doesn't run well inside Android apps. On Android we'd use **whisper.cpp** or **sherpa-onnx** (C++ engines running Whisper models).
+- **Plan:** offer it as a setting: **Speech engine** (Groq cloud / On-device Whisper / Android built-in) × **Cleanup** (Groq LLM / Gemini / Off). Each with pros/cons (O35).
+- **Extra savings regardless of engine:** Whisper already adds basic punctuation, so cleanup can be **skipped for short simple messages** or turned off; "Hey bot" is detected locally in the transcript, so an LLM is only asked when needed.
+- **Decision rule:** the bake-off (Phase 0) compares on-device Whisper small/medium vs Groq large-v3 on real Urdu/English/mixed samples. If on-device quality is close enough, make B the default.
 
 ### 3.5 Backend
 > **Updated VN7:** no backend for now — BYOK, phone talks to the AI provider directly (§5.3). The text below applies only if we later run a shared service.
@@ -434,6 +450,7 @@ Safety measures built into the backend:
 | 2026-12-07 | Never lose a recording: write-while-recording, recovery on restart, retry; FIFO never deletes unfinished items | VN12 |
 | 2026-12-07 | Copy-to-clipboard setting | VN12 |
 | 2026-12-07 | Clipboard copy and auto-retry both On by default | VN13 |
+| 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
 | 2026-12-07 | _Proposed (paid option only):_ Haiku 5.5 for Dictate formatting, Sonnet 5.5 for "Hey bot" | Cost: formatting is simple; instructions need a smarter model |
