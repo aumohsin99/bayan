@@ -1,6 +1,6 @@
-# Contributing to Voice App
+# Contributing to Bayan
 
-Thanks for your interest! Voice App is free and open source (GPL-3.0). The project is in its **design phase**: requirements and architecture are written, and app development is about to start.
+Thanks for your interest! Bayan is free and open source (GPL-3.0). The project is in its **design phase**: requirements and architecture are written, and app development is about to start.
 
 ## Before you start
 1. Read the [README](README.md) for the big picture.

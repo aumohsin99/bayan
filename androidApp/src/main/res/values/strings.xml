@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Bayan</string>
+    <string name="accessibility_description">Bayan uses Accessibility only to notice when you tap into a text box, so it can show the mic bubble, and to type your text into that box. It never reads, stores or sends what is on your screen.</string>
+</resources>

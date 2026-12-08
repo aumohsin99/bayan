@@ -1,6 +1,6 @@
-# Voice App: Architecture & Design Patterns (learning guide + choices)
+# Bayan: Architecture & Design Patterns (learning guide + choices)
 
-> A plain-language guide to the main ways mobile apps are structured, and which ones Voice App uses.
+> A plain-language guide to the main ways mobile apps are structured, and which ones Bayan uses.
 > Status: **proposed**, to be confirmed before coding. Last updated: 2026-12-07.
 
 ---
@@ -21,7 +21,7 @@ flowchart LR
         whisper["On-device Whisper<br/>(optional download)"]
         keys[("API keys<br/>encrypted with Android Keystore")]
         theme["Theme system<br/>(app + bubble)"]
-        app["Voice App screens<br/>home cards, settings"]
+        app["Bayan screens<br/>home cards, settings"]
 
         bubble --> rec
         rec -->|"audio saved every ~1 s"| store
@@ -107,7 +107,7 @@ stateDiagram-v2
 
 ## 2. Level 1: Framework (already decided)
 
-| Option | Idea | Fit for Voice App |
+| Option | Idea | Fit for Bayan |
 |--------|------|-------------------|
 | Native Kotlin (Android only) | Google's own language and tools | Great for Android, but iOS would be a rewrite |
 | **Kotlin Multiplatform (KMP)** ✅ | Native Android code + shared Kotlin logic reusable on iOS | **Chosen**: our core (floating tile, Accessibility, recording) must be native anyway, and the logic can be shared later |
@@ -144,7 +144,7 @@ Code is split into layers. Each layer only talks to the one below it, so parts c
 
 Proposed modules:
 ```
-voice-app/
+bayan/
 ├── androidApp/          Android entry: Accessibility service, floating tile, recorder, screens
 ├── shared/              Kotlin Multiplatform (reusable on iOS later)
 │   ├── domain/          rules & use cases
@@ -179,7 +179,7 @@ Data flows one way only, so the screen can never get "out of sync".
 
 ## 5. Design patterns we'll use inside the code
 
-| Pattern | Plain meaning | Where in Voice App |
+| Pattern | Plain meaning | Where in Bayan |
 |---------|---------------|--------------------|
 | **Strategy / Adapter** ⭐ | Several interchangeable implementations behind one interface | `SpeechProvider` + `TextAiProvider` interfaces; Groq, Gemini, On-device, paid ones are plug-ins. Adding a provider = adding one class |
 | **Repository** | One place that hides where data lives | `HistoryRepository` (DB + audio files, FIFO limit), `SettingsRepository`, `KeyRepository` |

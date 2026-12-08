@@ -1,4 +1,4 @@
-# Voice App — Runbook (Objectives & Architecture)
+# Bayan — Runbook (Objectives & Architecture)
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
@@ -14,7 +14,7 @@
 |---|-----------|--------|
 | O1 | Android first | VN1 |
 | O2 | Can be extended to iOS later without a rewrite | VN1 |
-| O3 | **Name: "Voice App"** (working name) | VN2 |
+| O3 | **Name: "Bayan"** (بیان, Urdu for "expression, statement"). Was the working name "Voice App" | VN2, VN25 |
 | O4 | A mic button appears **on top of other apps whenever a keyboard/text field is open** | VN2 |
 | O5 | Tap → record voice → send to an **AI model** → text comes back | VN2 |
 | O6 | The text is **pasted automatically** into the text field that is open | VN2 |
@@ -55,7 +55,7 @@
 | O41 | **API keys stored securely on the phone only:** encrypted with the Android Keystore, excluded from backups, never logged or shown in full, sent only to the chosen provider over HTTPS. Key setup must be quick and guided | VN18 |
 | O42 | **Light and dark mode.** By default the app **follows the device theme**. A **sun/moon button** in the top corner of the app switches light ↔ dark with one tap (sun shown in dark mode, moon in light mode). Settings › Theme: Follow device / Light / Dark | VN19 |
 | O43 | **Failure UX on the bubble:** if processing fails, the bubble shows a **red "!"**. Tapping it shows the reason and two choices: **Retry** (unlimited, as many times as the user wants) or **Discard** (stop processing; the bubble is ready for a new recording). A discarded recording is **kept in History as "Not processed"** with a **Process** button for later | VN20 |
-| O44 | **Home screen = your recordings.** Opening Voice App shows every saved recording (up to the history limit) as a **card**: the **voice recording with a player** on top, the **full transcription** below it, and a **Copy** button. Purpose: reuse any past message in any app, even after the original chat is deleted | VN21 |
+| O44 | **Home screen = your recordings.** Opening Bayan shows every saved recording (up to the history limit) as a **card**: the **voice recording with a player** on top, the **full transcription** below it, and a **Copy** button. Purpose: reuse any past message in any app, even after the original chat is deleted | VN21 |
 | O45 | **Default theme: Calm Teal** (Option A). More color themes available: **Calm Teal, Midnight Blue, Ink & Saffron, Plum** (list can grow) | VN23 |
 | O46 | **Settings › Appearance** (one place) configures **both the app and the floating bubble**: Mode (Follow device / Light / Dark), Color theme picker with a **live preview in light and dark side by side**, and bubble options (color: same as theme or its own; size) | VN23 |
 | O47 | The **floating bubble follows the same mode and theme** as the app (device theme by default) and must **always stand out** on any app's background, light or dark | VN23 |
@@ -67,7 +67,7 @@
 3. ChatGPT writes the reply; I copy it, switch back and paste it.
 4. Built-in voice typing is too poor to skip this.
 
-**With Voice App:** in WhatsApp → tap the floating mic → speak → polished text appears in the box → send.
+**With Bayan:** in WhatsApp → tap the floating mic → speak → polished text appears in the box → send.
 
 ## 2. Modes (confirmed in VN3)
 One mic button. The AI decides the mode from what was said; the user never has to pick it.
@@ -199,12 +199,12 @@ Bubble appears when typing → tap → recording → tap again → text is **typ
 | Approach | How | Pros | Cons |
 |----------|-----|------|------|
 | **A. Floating bubble + Accessibility Service** | Accessibility notices when a text field is focused → show a floating mic bubble (overlay permission) → insert text directly into the field | Works with *any* keyboard; exactly the experience described | Google Play is strict about Accessibility use for non-disability features (needs a declaration, may be rejected); user must grant two special permissions |
-| **B. Custom keyboard (IME) with a big mic key** | Voice App is a keyboard the user switches to | Official, Play-friendly, text insertion is reliable, same idea works on iOS | User has to switch keyboards (or use it as main keyboard) |
+| **B. Custom keyboard (IME) with a big mic key** | Bayan is a keyboard the user switches to | Official, Play-friendly, text insertion is reliable, same idea works on iOS | User has to switch keyboards (or use it as main keyboard) |
 | **C. Both** — **chosen (VN6)** | **Bubble first** (main experience). Keyboard added later as an option; also the fallback if Play Store rejects the bubble's Accessibility use, and the base for iOS | Covers both phases | More work |
 
 ### 3.2 iOS reality check ⚠️
 - iOS does **not** allow floating bubbles over other apps or Accessibility-style text insertion.
-- The only route is a **custom keyboard extension**, and keyboard extensions **cannot use the microphone**. The usual workaround: the mic key briefly opens the main Voice App to record, then you swipe back and the text is inserted.
+- The only route is a **custom keyboard extension**, and keyboard extensions **cannot use the microphone**. The usual workaround: the mic key briefly opens the main Bayan to record, then you swipe back and the text is inserted.
 - So: the iOS version will be a keyboard-based experience, not identical to Android. This is why approach B matters long term.
 
 ### 3.3 Framework — revised recommendation
@@ -275,7 +275,7 @@ Mic → record audio (on device) → upload to backend
 
 | | Groq | Google Gemini (AI Studio) |
 |---|---|---|
-| Steps | 1. Open console.groq.com → 2. Sign in (Google, GitHub or email) → 3. "API Keys" → 4. "Create API Key", give it a name → 5. Copy (shown only once) → paste in Voice App | 1. Open aistudio.google.com → 2. Sign in with a Google account → 3. Accept terms → 4. "Get API key" → "Create API key" (a Google Cloud project is created for you) → 5. Copy → paste in Voice App |
+| Steps | 1. Open console.groq.com → 2. Sign in (Google, GitHub or email) → 3. "API Keys" → 4. "Create API Key", give it a name → 5. Copy (shown only once) → paste in Bayan | 1. Open aistudio.google.com → 2. Sign in with a Google account → 3. Accept terms → 4. "Get API key" → "Create API key" (a Google Cloud project is created for you) → 5. Copy → paste in Bayan |
 | Tech-savvy user | ~1–2 min | ~1–2 min |
 | Non-technical user (with our guide) | ~3–5 min | ~3–7 min |
 | Card needed? | No | No (free tier); availability varies by country |
@@ -291,7 +291,7 @@ Mic → record audio (on device) → upload to backend
 | Measure | What it means |
 |---------|---------------|
 | **Android Keystore** encryption | The key is encrypted with a secret held in the phone's secure hardware chip. The encrypted key sits in the app's private storage; without that hardware secret it's unreadable (implemented with Google Tink + Keystore) |
-| App-private storage | Other apps can't access Voice App's files |
+| App-private storage | Other apps can't access Bayan's files |
 | **Excluded from backups** | Not included in Android/Google backups or device transfers (fits "no cloud", O34) |
 | Never shown in full | Settings shows only `gsk_••••••3f2a`; "Replace" and "Delete" buttons |
 | Never logged / exported | Not in logs, crash reports, debug info or history exports |
@@ -354,8 +354,8 @@ Play Store: com.zaynikhlaq.dodostt. Updated Nov 30, 2026; 10+ downloads. Its lis
 - Add **Soniox** as an optional provider (real-time, strong Urdu claims; paid, needs own key).
 - A short, honest privacy statement on the Accessibility permission screen.
 
-**What Voice App adds on top:**
-| Voice App feature | doodoo (per listing) |
+**What Bayan adds on top:**
+| Bayan feature | doodoo (per listing) |
 |-------------------|----------------------|
 | AI formatting: punctuation, grammar, filler removal (O11) | Raw transcript |
 | "Hey bot" instructions: rewrite / compose / research (O12, O17) | — |
@@ -383,8 +383,8 @@ Play Store: com.lume.voiceapp. Updated Nov 11, 2026; 100+ downloads; rated 5.0. 
 - Paragraph breaks for long dictation.
 - A clear, plain-language Accessibility disclosure (onboarding screen + README).
 
-### 4b.3 Where Voice App sits
-| | doodoo | LumeVoice | **Voice App** |
+### 4b.3 Where Bayan sits
+| | doodoo | LumeVoice | **Bayan** |
 |---|---|---|---|
 | Floating button + Accessibility | ✅ | ✅ | ✅ |
 | AI cleanup (fillers, punctuation, self-corrections) | ❌ raw | ✅ | ✅ |
@@ -569,6 +569,9 @@ Safety measures built into the backend:
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
 | 2026-12-08 | Home screen = recording cards (player, full transcript, Copy) | VN21 |
+| 2026-12-08 | App named **Bayan** (بیان, "expression"); package io.github.aumohsin99.bayan; GitHub repo renamed to bayan | VN25 |
+| 2026-12-08 | STT bake-off deferred until after the MVP; Groq Whisper large-v3 is the default; maintainer enters the key in the app and tests Urdu there | VN25 |
+| 2026-12-08 | Bubble drawn by the Accessibility service (no overlay permission); history stored as files with atomic writes for the MVP | VN25 |
 | 2026-12-08 | Calm Teal default; Appearance settings for app + bubble with light/dark previews; all UI must use the theme system | VN23 |
 | 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |
 | 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
