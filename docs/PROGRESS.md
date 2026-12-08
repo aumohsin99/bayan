@@ -30,6 +30,7 @@
 - [x] Architecture & patterns guide drafted (docs/ARCHITECTURE.md)
 - [ ] Confirm architecture choices (MVVM + Clean, modules, tech stack)
 - [x] Requirements: never lose a recording (O36), copy-to-clipboard option (O37) (VN12)
+- [x] Requirement: simple by default, advanced settings for experimenting (O38) (VN15)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -55,6 +56,8 @@
 - [ ] Insert text into the focused field
 - [ ] English + Urdu
 - [ ] Dictate + Instruction modes
+- [ ] Setup wizard (mic, overlay, Accessibility, Groq key with guide + check, test box)
+- [ ] Settings: Basic + Advanced levels, presets, reset to recommended
 - [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
 - [ ] History screen: play audio, copy text, copy/share audio, re-insert, delete; FIFO queue removes oldest beyond limit
 
@@ -71,6 +74,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN15: Simple by default (bubble → text at cursor + clipboard, setup wizard), advanced settings and presets for experimenting. |
 | 2026-12-08 | VN14: Asked if STT can be local/deterministic. Answer: STT is AI too, but hybrid (on-device STT + cloud text cleanup) is feasible; added as an option to test. New rule: confirm before every push. |
 | 2026-12-07 | VN13: Clipboard copy and auto-retry both On by default. |
 | 2026-12-07 | VN12: Top-priority requirement — never lose a recording (save while recording, recover, retry). Copy-to-clipboard setting. |

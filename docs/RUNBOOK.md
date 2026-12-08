@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN14)
+> Last updated: 2026-12-07 (after VN15)
 
 ---
 
@@ -49,6 +49,7 @@
 | O35 | **Every Settings option shows its pros and cons** in plain language ("What happens if I choose this?"), e.g. privacy, cost, speed, accuracy, limits | VN11 |
 | O36 | 🔴 **NEVER lose a voice recording.** Whatever happens (app crash, no internet, AI error, phone switched off, battery dies), the audio recorded so far is saved and can be transcribed later. **Top-priority requirement** | VN12 |
 | O37 | Setting: **copy the latest transcript to the clipboard** (on/off), in addition to inserting it | VN12 |
+| O38 | **Simple by default, powerful when wanted.** Setup is easy for non-technical people (out of the box: bubble → tap → record → text typed at the cursor + copied to clipboard). Advanced users can configure and experiment with everything (speech engine, cleanup, providers, models…) inside the app | VN15 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -110,6 +111,30 @@ The same treatment applies to the other settings, e.g.:
 - For each item: **copy text**, **copy/share the voice recording** (as an audio file, e.g. to WhatsApp, Drive), insert again, delete.
 - Lowering the limit (e.g. 50 → 5) deletes the oldest extra items straight away; the app asks to confirm first.
 - For "Hey bot" items, keep both what was said (raw transcript) and the final AI-written message.
+
+## 2c. Simple by default, powerful when wanted (O38, VN15)
+
+### Out-of-the-box behaviour (no settings touched)
+Bubble appears when typing → tap → recording → tap again → text is **typed at the cursor** and **copied to the clipboard**. That's it.
+
+### First-time setup: a short guided wizard
+1. Welcome: what the app does, in one screen.
+2. Allow microphone.
+3. Allow "display over other apps" + Accessibility, with plain-language explanation of why (see §4b disclosure) and buttons that open the right Android screens.
+4. Get a free Groq key: step-by-step guide with screenshots, a button that opens the Groq site, and a **Paste** button. Key is checked immediately ("✅ Key works").
+5. Try it: a test text box to record a first message.
+- Goal: **a non-technical person finishes setup in about 3 minutes** without help.
+- Every step can be skipped and finished later; the app explains what won't work until then.
+
+### Settings in two levels
+| Level | Shown by default? | Contains |
+|-------|-------------------|----------|
+| **Basic** | Yes | Language, insert behaviour (auto/review), recording gesture, copy to clipboard, history size, API key |
+| **Advanced** | Behind "Show advanced settings" | Speech engine (cloud / on-device / Android built-in), cleanup (Groq / Gemini / off), provider & model choice, on-device model size, "Hey bot" trigger words, prompt tweaks, chunk size for long recordings, auto-retry, debug info (timings, which engine was used) |
+
+- **Presets** for one-tap configuration: **Recommended** (default), **Most private** (on-device, nothing leaves the phone), **Fastest**, **Best accuracy**.
+- **"Reset to recommended"** button, so experimenting is never risky.
+- Every option keeps its pros/cons card (O35).
 
 ## 2b. Reliability: never lose a recording (O36, VN12) 🔴
 
@@ -450,6 +475,7 @@ Safety measures built into the backend:
 | 2026-12-07 | Never lose a recording: write-while-recording, recovery on restart, retry; FIFO never deletes unfinished items | VN12 |
 | 2026-12-07 | Copy-to-clipboard setting | VN12 |
 | 2026-12-07 | Clipboard copy and auto-retry both On by default | VN13 |
+| 2026-12-08 | Simple by default (wizard, basic settings, presets); advanced settings for experimenting | VN15 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
