@@ -32,6 +32,7 @@
 - [x] Requirements: never lose a recording (O36), copy-to-clipboard option (O37) (VN12)
 - [x] Requirement: simple by default, advanced settings for experimenting (O38) (VN15)
 - [x] Decision: Whisper models downloaded on demand, not bundled (O39) (VN16)
+- [x] Requirement: model download is plug and play, no extra setup (O40) (VN17)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -65,7 +66,7 @@
 ### Phase 3 — Friends release (open source)
 - [ ] APK on GitHub Releases; install + key-setup guide
 - [ ] Keyboard (IME) version as an option
-- [ ] On-device (offline) provider: model picker, Wi-Fi download, verify, delete
+- [ ] On-device (offline) provider: model picker, Wi-Fi download, verify, auto-switch (plug and play), delete, self-healing
 - [ ] _Maybe later:_ F-Droid / Play Store; monetization only if ever wanted
 
 ### Phase 4 — iOS
@@ -75,6 +76,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN17: On-device model must be plug and play: download → verify → auto-switch, no setup. |
 | 2026-12-08 | VN16: Whisper size/speed explained; models downloaded on demand only for users who pick on-device speech. |
 | 2026-12-08 | VN15: Simple by default (bubble → text at cursor + clipboard, setup wizard), advanced settings and presets for experimenting. |
 | 2026-12-08 | VN14: Asked if STT can be local/deterministic. Answer: STT is AI too, but hybrid (on-device STT + cloud text cleanup) is feasible; added as an option to test. New rule: confirm before every push. |

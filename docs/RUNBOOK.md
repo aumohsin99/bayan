@@ -51,6 +51,7 @@
 | O37 | Setting: **copy the latest transcript to the clipboard** (on/off), in addition to inserting it | VN12 |
 | O38 | **Simple by default, powerful when wanted.** Setup is easy for non-technical people (out of the box: bubble → tap → record → text typed at the cursor + copied to clipboard). Advanced users can configure and experiment with everything (speech engine, cleanup, providers, models…) inside the app | VN15 |
 | O39 | **On-device Whisper models are not shipped inside the app.** They are downloaded only if the user chooses on-device speech, with size, speed and accuracy shown before download; can be deleted anytime | VN16 |
+| O40 | **On-device model is plug and play:** tap Download → the app downloads, verifies, loads and switches to it automatically. **No further setup** by the user | VN17 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -228,7 +229,11 @@ Mic → record audio (on device) → upload to backend
 - **Packaging decision:** the app ships **without** any Whisper model (app stays small, roughly 15–30 MB). When a user picks on-device speech (Advanced settings or the "Most private" preset):
   1. Show model options with size, expected Urdu quality and speed (pros/cons card, O35).
   2. Download (Wi-Fi only by default), show progress, verify the file.
-  3. Use it offline from then on; a **Delete model** button frees the space.
+  3. **Plug and play (O40):** when the download finishes the app verifies the file, loads it and switches the speech engine to on-device by itself; a message confirms "✅ On-device speech is ready". No file picking, no paths, no extra steps.
+  4. Use it offline from then on; a **Delete model** button frees the space (the app then switches back to the cloud engine, or asks if no key is set).
+  5. Self-healing: if the model file goes missing or is damaged, the app notices, falls back safely (recording is still saved, O36) and offers to re-download.
+  6. Before downloading, the app checks free storage and warns if the phone is likely too slow for the chosen size.
+- Note: on-device covers **speech → text** only. Text cleanup still uses the cloud key unless cleanup is off (the "Most private" preset turns it off). An on-device cleanup model could be a later experiment.
 - Default users (Groq) never download anything extra.
 
 ### 3.5 Backend
@@ -498,6 +503,7 @@ Safety measures built into the backend:
 | 2026-12-07 | Clipboard copy and auto-retry both On by default | VN13 |
 | 2026-12-08 | Simple by default (wizard, basic settings, presets); advanced settings for experimenting | VN15 |
 | 2026-12-08 | Whisper models downloaded on demand, not shipped in the app | VN16 |
+| 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | _Proposed:_ Speech engine and cleanup as separate settings; hybrid (on-device STT + cloud text cleanup) tested in bake-off | VN14 |
 | 2026-12-07 | _Proposed:_ Clean/layered architecture, MVVM + UDF, Strategy pattern for AI providers, Koin, Room/DataStore, Ktor (see ARCHITECTURE.md) | VN11 |
 | 2026-12-07 | LumeVoice noted as reference; self-correction handling, paragraph breaks, Accessibility disclosure adopted as ideas | VN8 |
