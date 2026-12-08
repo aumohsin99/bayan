@@ -1,6 +1,14 @@
 # Contributing to Bayan
 
-Thanks for your interest! Bayan is free and open source (GPL-3.0). The project is in its **design phase**: requirements and architecture are written, and app development is about to start.
+Thanks for your interest! Bayan is free and open source (GPL-3.0). The Android app is in **early release**: it works end to end, and we're now testing Urdu, mixed speech and "Hey bot", and hardening reliability. See [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md).
+
+## Build and test
+JDK 17 and the Android SDK (compileSdk 37). Put `sdk.dir=<your Android SDK path>` in `local.properties` (never committed), then:
+```
+./gradlew assembleDebug
+./gradlew :shared:allTests :androidApp:testDebugUnitTest
+```
+Tests use fake providers; you don't need any API key to run them.
 
 ## Before you start
 1. Read the [README](README.md) for the big picture.
@@ -11,8 +19,12 @@ Thanks for your interest! Bayan is free and open source (GPL-3.0). The project i
 ## Ways to help
 - **Ideas and feedback:** open an issue describing the problem and who it helps.
 - **Testing speech quality:** especially Urdu and mixed Urdu-English samples (don't upload private conversations).
-- **Translations:** new UI languages are welcome once code exists.
-- **Code:** pick an item from PROGRESS.md and say in an issue that you're taking it.
+- **Bug reports:** what you did, what you expected, what happened, your phone model and Android version. Never paste your API key.
+- **Translations:** new UI languages are welcome.
+- **Code:** pick an item from [docs/PROGRESS.md](docs/PROGRESS.md) or [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) and say in an issue that you're taking it.
+
+## How changes get in
+`main` is protected: every change goes through a pull request, and only the maintainer merges. Release APKs are built only by the maintainer.
 
 ## Pull requests
 - One focused change per pull request, on its own branch.

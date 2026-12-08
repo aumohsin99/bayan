@@ -1,6 +1,6 @@
 # Releasing Bayan
 
-There is **one** GitHub workflow, **Release APK**, and it only runs when you start it. Nothing runs on push or pull request, so it never uses Actions minutes on its own. (Private repos get 2,000 free minutes a month; one run takes about 4–5 minutes.)
+There is **one** GitHub workflow, **Release APK**, and it only runs when started by hand. Only people with write access to this repo (the maintainer) can start it; forks run it in their own account without the signing secrets. Public repos get free Actions minutes on standard runners. One run takes about 4–5 minutes.
 
 ## Build or release an APK
 1. GitHub → **Actions** → **Release APK** → **Run workflow**.
@@ -19,7 +19,7 @@ There is **one** GitHub workflow, **Release APK**, and it only runs when you sta
 The APK is signed with the release key, and the run prints the certificate so you can check it.
 
 ## Signing key
-- The key lives **outside the repo**: `C:\Users\aumoh\.bayan-signing\bayan-release.jks`, with a copy and its passwords in `D:\voice-app\.secrets\` (gitignored). Local builds read the passwords from `C:\Users\aumoh\.gradle\gradle.properties` (`BAYAN_*`).
+- The key lives **outside the repo**, on the maintainer's computer: `%USERPROFILE%\.bayan-signing\bayan-release.jks`, with a backup copy and its passwords in the gitignored `.secrets/` folder of the local checkout. Local builds read the passwords from `%USERPROFILE%\.gradle\gradle.properties` (`BAYAN_*` entries).
 - **Back it up.** If it's lost, new versions can't install over old ones (users would have to uninstall, losing history and keys).
 - The workflow reads it from repository secrets `BAYAN_KEYSTORE_BASE64`, `BAYAN_KEYSTORE_PASSWORD`, `BAYAN_KEY_PASSWORD`. To set them again: `powershell -ExecutionPolicy Bypass -File D:/voice-app/scripts/set-signing-secrets.ps1`.
 
