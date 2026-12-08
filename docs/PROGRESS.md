@@ -37,7 +37,7 @@
 - [x] Requirement: light + dark mode, follow device, sun/moon toggle (O42) (VN19)
 - [x] Requirement: failure UX on bubble: red !, Retry/Discard, "Not processed" in History (O43) (VN20)
 - [x] Requirement: home screen = recording cards with player, full transcript, Copy (O44) (VN21)
-- [ ] Pick theme direction (A / B / C) from design canvas mockups
+- [x] Theme: Calm Teal default; Appearance settings + 4 themes with previews; theming rule (O45–O48) (VN23)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
 - [x] Overlay vs keyboard → bubble first, keyboard later
@@ -48,6 +48,7 @@
 - [ ] Final architecture sign-off
 
 ### Phase 1 — Setup
+- [ ] Theme module with tokens (4 themes × light/dark), lint rule against hard-coded colors, screenshot-test setup
 - [ ] Create **public** GitHub repo with license (move these docs there)
 - [ ] Scaffold Android project + backend; CI
 
@@ -67,6 +68,7 @@
 - [ ] Setup wizard (mic, overlay, Accessibility, Groq key with guide + clipboard detect + check, test box)
 - [ ] Secure key storage: Keystore + Tink, backup exclusion, masking, no logging
 - [ ] Settings: Basic + Advanced levels, presets, reset to recommended
+- [ ] Settings › Appearance: mode, theme picker with light/dark preview, bubble color + size
 - [ ] Settings screen with pros/cons info for each option: insert behaviour, history on/off + size, language, Roman Urdu
 - [ ] Home/History screen (first screen): cards with audio player, full transcript, Copy text, ⋯ menu (share audio, process again, delete); FIFO queue removes oldest beyond limit
 
@@ -83,6 +85,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN23: Calm Teal chosen as default. Appearance settings configure app + bubble (mode, 4 color themes with light/dark preview, bubble color/size). Rule: everything uses the central theme. |
 | 2026-12-08 | VN22: Suggestions accepted (Fix button, history rule, process-later → clipboard). Auto-retry on but one automatic try max; background success → insert or clipboard + notification. |
 | 2026-12-08 | VN21: Home screen shows recordings as cards (player on top, full transcript below, Copy button) for reusing messages in any app. |
 | 2026-12-08 | VN20: Failure UX: red ! bubble, tap → Retry (unlimited) or Discard; discarded recordings kept as "Not processed" until pushed out by history limit. |

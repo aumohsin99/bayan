@@ -134,8 +134,26 @@ Floating tile (UI) ─tap→ RecordingViewModel ─→ ProcessRecordingUseCase (
 
 ---
 
+## 6b. Theming: one system for everything (O45–O48)
+
+**Rule:** nothing in the app picks its own colors. Every screen, the floating bubble, cards, dialogs, notifications, widgets and any future feature reads colors and fonts from **one central theme**. Adding a new theme = adding one palette file; every part of the app follows automatically.
+
+**How it's built:**
+- `shared/theme/` holds **design tokens**: named roles, not raw colors: `background`, `surface`, `text`, `textMuted`, `primary`, `onPrimary`, `recording`, `onRecording`, `error`, `border`, `subtle`, plus bubble tokens (`bubbleFill`, `bubbleRing`, `bubbleShadow`).
+- Each theme (Calm Teal, Midnight Blue, Ink & Saffron, Plum) supplies a **light and a dark** palette for the same roles.
+- A `ThemeRepository` holds the user's choice (mode + theme) and exposes the active palette as a Flow. The app UI (Jetpack Compose `MaterialTheme` + our extended tokens) **and** the floating bubble (a separate overlay window) both observe it, so a change in Settings updates both instantly.
+- Mode "Follow device" listens to Android's dark-mode setting.
+
+**Bubble visibility:** solid `primary` fill + a contrasting ring (`bubbleRing`) + shadow, so it stands out on white chats, dark chats and photos alike. Every theme is checked for this.
+
+**How the rule is enforced:**
+- A lint check fails the build if a color/hex value is written anywhere outside `shared/theme/`.
+- Screenshot tests render each screen and the bubble in **every theme × light/dark**; a new screen without them fails review.
+- Pull-request checklist item: "Uses theme tokens only".
+
 ## 7. Summary of choices
 - **Framework:** Kotlin Multiplatform (Android first).
 - **Architecture:** Layered / Clean (UI → Domain → Data), a few modules.
 - **Screens:** MVVM with unidirectional data flow.
 - **Key patterns:** Strategy for AI providers, Repository, State machine for recording, Koin DI, Flow.
+- **Theming:** central design tokens; every theme has light + dark; lint + screenshot tests ensure nothing bypasses it.

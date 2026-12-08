@@ -2,7 +2,7 @@
 
 > The single source of truth for **what** we are building and **how**.
 > Status: **Requirements gathering**. No code yet.
-> Last updated: 2026-12-07 (after VN22)
+> Last updated: 2026-12-07 (after VN23)
 
 ---
 
@@ -56,6 +56,10 @@
 | O42 | **Light and dark mode.** By default the app **follows the device theme**. A **sun/moon button** in the top corner of the app switches light ↔ dark with one tap (sun shown in dark mode, moon in light mode). Settings › Theme: Follow device / Light / Dark | VN19 |
 | O43 | **Failure UX on the bubble:** if processing fails, the bubble shows a **red "!"**. Tapping it shows the reason and two choices: **Retry** (unlimited, as many times as the user wants) or **Discard** (stop processing; the bubble is ready for a new recording). A discarded recording is **kept in History as "Not processed"** with a **Process** button for later | VN20 |
 | O44 | **Home screen = your recordings.** Opening Voice App shows every saved recording (up to the history limit) as a **card**: the **voice recording with a player** on top, the **full transcription** below it, and a **Copy** button. Purpose: reuse any past message in any app, even after the original chat is deleted | VN21 |
+| O45 | **Default theme: Calm Teal** (Option A). More color themes available: **Calm Teal, Midnight Blue, Ink & Saffron, Plum** (list can grow) | VN23 |
+| O46 | **Settings › Appearance** (one place) configures **both the app and the floating bubble**: Mode (Follow device / Light / Dark), Color theme picker with a **live preview in light and dark side by side**, and bubble options (color: same as theme or its own; size) | VN23 |
+| O47 | The **floating bubble follows the same mode and theme** as the app (device theme by default) and must **always stand out** on any app's background, light or dark | VN23 |
+| O48 | **Everything uses the theme system.** Every screen, the bubble, cards, dialogs, notifications and any future feature must take its colors/fonts from the central theme, never hard-coded. Enforced in code (see ARCHITECTURE.md §6b) | VN23 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -92,6 +96,9 @@ One mic button. The AI decides the mode from what was said; the user never has t
 | AI provider | Groq (cloud, free key) / Gemini (cloud, free key) / On-device (offline, private) / paid providers | **Groq** |
 | API key | Per provider, stored encrypted on the phone | — |
 | Theme | Follow device / Light / Dark (also the sun/moon button on screen) | **Follow device** |
+| Color theme (app + bubble) | Calm Teal / Midnight Blue / Ink & Saffron / Plum, with light + dark preview | **Calm Teal** |
+| Bubble color | Same as theme / pick its own | **Same as theme** |
+| Bubble size | Small / Medium / Large | **Medium** |
 | Language | Auto-detect / English / Urdu | Auto-detect |
 | Roman Urdu output | On / Off | Off |
 | Clear history | Button | — |
@@ -562,6 +569,7 @@ Safety measures built into the backend:
 | 2026-12-08 | Model download is plug and play: auto verify, load and switch | VN17 |
 | 2026-12-08 | Light + dark mode; follow device by default; sun/moon toggle in the top corner | VN19 |
 | 2026-12-08 | Home screen = recording cards (player, full transcript, Copy) | VN21 |
+| 2026-12-08 | Calm Teal default; Appearance settings for app + bubble with light/dark previews; all UI must use the theme system | VN23 |
 | 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |
 | 2026-12-08 | Failure UX: red "!" bubble → Retry (unlimited) / Discard; discarded = "Not processed" in History, removed by FIFO limit | VN20 |
 | 2026-12-08 | Keys: guided setup (open page, clipboard detect, instant test); stored with Android Keystore + Tink, no backups, masked, never logged | VN18 |
@@ -588,6 +596,6 @@ Safety measures built into the backend:
 15. ~~On-device?~~ → User option in Settings (VN10)
 16. ~~Recording gesture?~~ → Both, as a setting (VN9)
 17. ~~Clipboard default?~~ → On (VN13)
-19. Theme direction: A Calm Teal / B Midnight / C Ink & Saffron (mockups on the design canvas)
+19. ~~Theme direction?~~ → Calm Teal default; all themes selectable in Appearance (VN23)
 20. ~~Auto-retry success in background?~~ → Insert if same box open, else clipboard + notification (VN22)
 18. ~~Auto-retry default?~~ → On, one automatic try max (VN13, VN22)
