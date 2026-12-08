@@ -60,6 +60,13 @@
 | O46 | **Settings › Appearance** (one place) configures **both the app and the floating bubble**: Mode (Follow device / Light / Dark), Color theme picker with a **live preview in light and dark side by side**, and bubble options (color: same as theme or its own; size) | VN23 |
 | O47 | The **floating bubble follows the same mode and theme** as the app (device theme by default) and must **always stand out** on any app's background, light or dark | VN23 |
 | O48 | **Everything uses the theme system.** Every screen, the bubble, cards, dialogs, notifications and any future feature must take its colors/fonts from the central theme, never hard-coded. Enforced in code (see ARCHITECTURE.md §6b) | VN23 |
+| O49 | **Try it in the app.** The Home screen has a "Try it here" recorder at the top (mic button, live timer, Cancel), so people can test speech → clean text without leaving Bayan. The result appears as the newest card and is copied to the clipboard | VN26 |
+| O50 | **Choose the AI services.** Settings lets the user pick the speech-to-text engine and the text-cleanup engine separately (Groq, OpenAI, Google Gemini), turn AI cleanup off (paste exactly what was heard), and enter a key per service with a "Get a key" link | VN26 |
+| O51 | **Proper audio player** on every card: play/pause, a progress bar that fills as it plays and can be dragged to seek, elapsed / total time; one recording plays at a time | VN26 |
+| O52 | **Status label only when it matters:** no "Done" label (visible text = done); show a label only for Saved, Processing or Not processed (error) | VN26 |
+| O53 | **Drag to cancel:** while recording, dragging the bubble shows a trash target at the bottom of the screen; dropping it there discards the recording (nothing is sent to AI). Dropping elsewhere keeps recording. Replaces long-press cancel | VN26 |
+| O54 | **Settings footer:** an English quote fetched online (ZenQuotes, no key; hidden when offline; nothing bundled in the app), a divider, the app version, and "Built with ❤️ by Mohsin" linking to the GitHub repo | VN26 |
+| O55 | **History size in Settings** (5–50, step 5); older recordings beyond it are removed automatically (FIFO, never items still waiting to retry, O36) | VN26 |
 
 ### The problem today (user story)
 1. Someone messages me on WhatsApp.
@@ -86,14 +93,15 @@ One mic button. The AI decides the mode from what was said; the user never has t
 ### Settings screen (confirmed VN4)
 | Setting | Options | Default |
 |---------|---------|---------|
-| Insert behaviour | Auto-insert / Review before inserting | **Auto-insert** |
+| Insert behaviour | Type into the text box On / Off (review-before-insert later) | **On** |
 | Recording gesture | Tap to start, tap to stop / Hold to talk | _proposed: Tap/tap_ |
 | Copy to clipboard | Also copy the latest transcript to the clipboard: On / Off (O37) | **On** |
 | Auto-retry failed transcriptions | Retry automatically **once** when internet returns: On / Off (O36) | **On** (1 automatic try max; manual Retry stays unlimited) |
 | Save history | On / Off | **On** (audio + text) |
 | What to save | Audio + transcript / Transcript only | **Audio + transcript** |
-| History size | Any number the user enters (e.g. 5) or presets 10 / 50 / 100 / 500 / unlimited. **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
-| AI provider | Groq (cloud, free key) / Gemini (cloud, free key) / On-device (offline, private) / paid providers | **Groq** |
+| History size | 5–50 in steps of 5 for the MVP (O55). **FIFO queue:** a new item beyond the limit deletes the oldest | **10** |
+| Speech-to-text engine | Groq (free tier) / OpenAI (paid) / Google Gemini (free tier); on-device later (O50) | **Groq** |
+| Text cleanup | AI cleanup On / Off, and its engine: Groq / OpenAI / Gemini (O50) | **On, Groq** |
 | API key | Per provider, stored encrypted on the phone | — |
 | Theme | Follow device / Light / Dark (also the sun/moon button on screen) | **Follow device** |
 | Color theme (app + bubble) | Calm Teal / Midnight Blue / Ink & Saffron / Plum, with light + dark preview | **Calm Teal** |
@@ -572,6 +580,12 @@ Safety measures built into the backend:
 | 2026-12-08 | App named **Bayan** (بیان, "expression"); package io.github.aumohsin99.bayan; GitHub repo renamed to bayan | VN25 |
 | 2026-12-08 | STT bake-off deferred until after the MVP; Groq Whisper large-v3 is the default; maintainer enters the key in the app and tests Urdu there | VN25 |
 | 2026-12-08 | Bubble drawn by the Accessibility service (no overlay permission); history stored as files with atomic writes for the MVP | VN25 |
+| 2026-12-08 | Groq retired Llama 3.3; text cleanup uses openai/gpt-oss-120b (reasoning low, ~1 s) | VN25 |
+| 2026-12-08 | Settings: separate speech and cleanup engines (Groq / OpenAI / Gemini), cleanup on/off, language + Roman Urdu, insert + clipboard switches, history size | VN26 |
+| 2026-12-08 | Settings footer quote is fetched online from ZenQuotes (English only); nothing bundled; hidden offline | VN26 |
+| 2026-12-08 | Arabic and other languages: not changed for now; maintainer will have a speaker test Arabic first | VN26 |
+| 2026-12-08 | Bubble cancel = drag to a trash target while recording (long-press cancel removed) | VN26 |
+| 2026-12-08 | Only one floating icon (the Bayan mic bubble). Android's "Bayan shortcut" accessibility button is not needed; setup and Settings tell users to leave it off | VN26 |
 | 2026-12-08 | GitHub Actions only on demand: a single manual "Release APK" workflow, no automatic CI (saves free Actions minutes) | VN25 |
 | 2026-12-08 | Calm Teal default; Appearance settings for app + bubble with light/dark previews; all UI must use the theme system | VN23 |
 | 2026-12-08 | Auto-retry: on, max one automatic try; background success → insert or clipboard + notification; Fix button and process-later-to-clipboard confirmed | VN22 |

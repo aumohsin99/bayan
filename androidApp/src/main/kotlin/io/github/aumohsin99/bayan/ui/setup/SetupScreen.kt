@@ -35,7 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.aumohsin99.bayan.accessibility.BayanAccessibilityService
-import io.github.aumohsin99.bayan.ui.settings.GroqKeyEntry
+import io.github.aumohsin99.bayan.domain.ProviderId
+import io.github.aumohsin99.bayan.ui.settings.ApiKeyEntry
 import io.github.aumohsin99.bayan.ui.settings.SettingsViewModel
 import io.github.aumohsin99.bayan.ui.settings.hasMicPermission
 import org.koin.androidx.compose.koinViewModel
@@ -168,7 +169,9 @@ private fun AccessibilityStep() {
         "Turn on Accessibility",
         "Bayan uses Accessibility only to notice when you tap into a text box, so it can show the " +
             "mic bubble, and to type your text into that box. It never reads, stores or sends " +
-            "what is on your screen.",
+            "what is on your screen.\n\n" +
+            "Tip: in that screen, leave \"Bayan shortcut\" off. Bayan only needs the main switch; " +
+            "the shortcut just adds an extra floating Android button you don't need.",
     )
     StatusLine(enabled)
     if (!enabled) {
@@ -192,7 +195,7 @@ private fun KeyStep(viewModel: SettingsViewModel, onSaved: () -> Unit) {
         "Groq turns your speech into text. The key is stored encrypted on this phone. " +
             "Bayan checks it right away.",
     )
-    GroqKeyEntry(viewModel = viewModel, onSaved = onSaved)
+    ApiKeyEntry(provider = ProviderId.Groq, viewModel = viewModel, onSaved = onSaved)
 }
 
 @Composable

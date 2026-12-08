@@ -11,7 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Delivers the final text: always copies it to the clipboard (O37), then inserts it at the cursor
+ * Delivers the final text: copies it to the clipboard (O37, if on), then inserts it at the cursor
  * of the focused field. Insert falls back to paste. Clipboard is set even when insert fails,
  * so the text is never lost (RUNBOOK 2b item 9).
  */
@@ -20,9 +20,10 @@ class TextInserter(context: Context) : TextSink {
     private val appContext = context.applicationContext
     private val clipboard = appContext.getSystemService(ClipboardManager::class.java)
 
-    override suspend fun deliver(text: String): Boolean = withContext(Dispatchers.Main) {
-        copyToClipboard(text)
-        insertIntoFocus(text)
+    /** [insert] = O1 "Type into the text box" setting, [copy] = O37 "Copy to clipboard" setting. */
+    override suspend fun deliver(text: String, insert: Boolean, copy: Boolean): Boolean = withContext(Dispatchers.Main) {
+        if (copy) copyToClipboard(text)
+        if (insert) insertIntoFocus(text, canPaste = copy) else false
     }
 
     private fun copyToClipboard(text: String) {
@@ -30,7 +31,7 @@ class TextInserter(context: Context) : TextSink {
     }
 
     /** Returns true if the text was placed into the focused field. */
-    private fun insertIntoFocus(text: String): Boolean {
+    private fun insertIntoFocus(text: String, canPaste: Boolean): Boolean {
         val service = BayanAccessibilityService.instance ?: return false
         val node = service.findEditableFocus() ?: return false
         try {
@@ -64,8 +65,8 @@ class TextInserter(context: Context) : TextSink {
                 return true
             }
 
-            // Fallback: paste. The clipboard already holds the text.
-            return node.performAction(AccessibilityNodeInfo.ACTION_PASTE)
+            // Fallback: paste, only when the clipboard holds our text. Otherwise it stays in History.
+            return canPaste && node.performAction(AccessibilityNodeInfo.ACTION_PASTE)
         } finally {
             BayanAccessibilityService.recycleNode(node)
         }

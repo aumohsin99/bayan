@@ -9,5 +9,5 @@ import org.koin.dsl.module
 /** Koin bindings for the screens. The integrator adds this module to startKoin. */
 val uiModule = module {
     viewModel { HomeViewModel(get(), androidContext()) }
-    viewModel { SettingsViewModel(get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get()) }
 }

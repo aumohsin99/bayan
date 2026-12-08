@@ -3,8 +3,15 @@ package io.github.aumohsin99.bayan.domain
 /** Dictate = clean up what was said. Instruction = "Hey bot ..." (O-modes, RUNBOOK §2). */
 enum class Mode { Dictate, Instruction }
 
-/** Language hint for speech-to-text. Auto lets the engine detect (mixed EN/UR). */
-enum class LanguageHint(val code: String?) { Auto(null), English("en"), Urdu("ur") }
+/**
+ * Language hint for speech-to-text. Auto lets the engine detect (best for mixed speech).
+ * [code] is the ISO-639-1 code Whisper-style APIs accept. [label] is shown in Settings.
+ */
+enum class LanguageHint(val code: String?, val label: String) {
+    Auto(null, "Auto-detect"),
+    English("en", "English"),
+    Urdu("ur", "Urdu (اردو)"),
+}
 
 /**
  * Lifecycle of one recording (ARCHITECTURE §0.3). O36: the entry exists from Recording onward,
@@ -26,7 +33,12 @@ data class Recording(
     val autoAttempts: Int = 0,
 )
 
-enum class ProviderId { Groq, Gemini }
+/** AI services the user can pick (bring your own key, O41). [keyUrl] is where to create a key. */
+enum class ProviderId(val label: String, val keyUrl: String) {
+    Groq("Groq (free tier, fast)", "https://console.groq.com/keys"),
+    OpenAI("OpenAI (paid)", "https://platform.openai.com/api-keys"),
+    Gemini("Google Gemini (free tier)", "https://aistudio.google.com/app/apikey"),
+}
 
 sealed class ProviderError(message: String) : Exception(message) {
     class MissingKey : ProviderError("No API key set")
@@ -35,3 +47,29 @@ sealed class ProviderError(message: String) : Exception(message) {
     class RateLimited : ProviderError("Rate limited, try again shortly")
     class Server(code: Int, body: String) : ProviderError("Provider error $code: $body")
 }
+
+/** How the cleanup step should write its answer. */
+data class CleanupOptions(
+    val language: LanguageHint = LanguageHint.Auto,
+    /** Urdu written in Latin letters instead of Urdu script (RUNBOOK §4). */
+    val romanUrdu: Boolean = false,
+)
+
+/**
+ * Every user setting (RUNBOOK §2 Settings, O35, O37, O38). Defaults = recommended out-of-the-box
+ * behaviour: Groq for both steps, auto language, cleanup on, insert + clipboard on, history 10.
+ */
+data class AppSettings(
+    val speechProvider: ProviderId = ProviderId.Groq,
+    val cleanupProvider: ProviderId = ProviderId.Groq,
+    val language: LanguageHint = LanguageHint.Auto,
+    /** Off = paste the raw transcript as heard, no AI rewrite. */
+    val cleanupEnabled: Boolean = true,
+    val romanUrdu: Boolean = false,
+    /** O1: type the text into the focused box. */
+    val autoInsert: Boolean = true,
+    /** O37: also copy to clipboard. */
+    val copyToClipboard: Boolean = true,
+    /** O44/VN5: FIFO history size. */
+    val historyLimit: Int = 10,
+)

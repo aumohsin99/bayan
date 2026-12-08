@@ -1,12 +1,15 @@
 package io.github.aumohsin99.bayan.fakes
 
 import io.github.aumohsin99.bayan.domain.ApiKeyStore
+import io.github.aumohsin99.bayan.domain.AppSettings
+import io.github.aumohsin99.bayan.domain.CleanupOptions
 import io.github.aumohsin99.bayan.domain.LanguageHint
 import io.github.aumohsin99.bayan.domain.Mode
 import io.github.aumohsin99.bayan.domain.ProviderError
 import io.github.aumohsin99.bayan.domain.ProviderId
 import io.github.aumohsin99.bayan.domain.Recording
 import io.github.aumohsin99.bayan.domain.RecordingRepository
+import io.github.aumohsin99.bayan.domain.SettingsRepository
 import io.github.aumohsin99.bayan.domain.SpeechToTextProvider
 import io.github.aumohsin99.bayan.domain.TextCleanupProvider
 import io.github.aumohsin99.bayan.domain.TextSink
@@ -62,33 +65,64 @@ class FakeKeyStore(initial: Map<ProviderId, String> = emptyMap()) : ApiKeyStore 
         keys.map { it.containsKey(provider) }
 }
 
-class FakeSink : TextSink {
-    val delivered = mutableListOf<String>()
+/** Settings in memory. [update] applies the transform like the real DataStore repository does. */
+class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRepository {
+    private val state = MutableStateFlow(initial)
 
-    override suspend fun deliver(text: String): Boolean {
-        delivered += text
+    override val settings: Flow<AppSettings> get() = state
+
+    override suspend fun current(): AppSettings = state.value
+
+    override suspend fun update(transform: (AppSettings) -> AppSettings) {
+        state.value = transform(state.value)
+    }
+}
+
+/** One call to [FakeSink.deliver], with the flags it was given. */
+data class Delivery(val text: String, val insert: Boolean, val copy: Boolean)
+
+class FakeSink : TextSink {
+    val deliveries = mutableListOf<Delivery>()
+
+    /** Texts only, in delivery order. */
+    val delivered: List<String> get() = deliveries.map { it.text }
+
+    override suspend fun deliver(text: String, insert: Boolean, copy: Boolean): Boolean {
+        deliveries += Delivery(text, insert, copy)
         return true
     }
 }
 
-class FakeStt(var result: Result<String> = Result.success("raw text")) : SpeechToTextProvider {
-    override val id: ProviderId = ProviderId.Groq
+class FakeStt(
+    override val id: ProviderId = ProviderId.Groq,
+    var result: Result<String> = Result.success("raw text"),
+) : SpeechToTextProvider {
     val languages = mutableListOf<LanguageHint>()
+    /** How many times this provider was called (routing tests). */
+    var calls = 0
 
     override suspend fun transcribe(audioBytes: ByteArray, fileName: String, language: LanguageHint): Result<String> {
+        calls++
         languages += language
         return result
     }
 }
 
-class FakeCleanup(var result: Result<String> = Result.success("clean text")) : TextCleanupProvider {
-    override val id: ProviderId = ProviderId.Groq
+class FakeCleanup(
+    override val id: ProviderId = ProviderId.Groq,
+    var result: Result<String> = Result.success("clean text"),
+) : TextCleanupProvider {
     val modes = mutableListOf<Mode>()
     val inputs = mutableListOf<String>()
+    val options = mutableListOf<CleanupOptions>()
+    /** How many times this provider was called (routing tests). */
+    var calls = 0
 
-    override suspend fun clean(rawTranscript: String, mode: Mode): Result<String> {
+    override suspend fun clean(rawTranscript: String, mode: Mode, options: CleanupOptions): Result<String> {
+        calls++
         inputs += rawTranscript
         modes += mode
+        this.options += options
         return result
     }
 }

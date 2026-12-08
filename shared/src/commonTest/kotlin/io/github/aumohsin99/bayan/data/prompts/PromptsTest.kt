@@ -1,8 +1,11 @@
 package io.github.aumohsin99.bayan.data.prompts
 
+import io.github.aumohsin99.bayan.domain.CleanupOptions
+import io.github.aumohsin99.bayan.domain.LanguageHint
 import io.github.aumohsin99.bayan.domain.Mode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PromptsTest {
@@ -55,5 +58,40 @@ class PromptsTest {
         assertTrue(Prompts.DICTATE.contains("Urdu script"))
         assertTrue(Prompts.INSTRUCTION.contains("Hey bot"))
         assertTrue(Prompts.INSTRUCTION.contains("Output ONLY"))
+    }
+
+    @Test
+    fun systemPromptAutoLanguageIsBaseOnly() {
+        assertEquals(Prompts.DICTATE, systemPrompt(Mode.Dictate, CleanupOptions()))
+        assertEquals(Prompts.INSTRUCTION, systemPrompt(Mode.Instruction, CleanupOptions()))
+    }
+
+    @Test
+    fun systemPromptEnglishAddsEnglishLine() {
+        val prompt = systemPrompt(Mode.Dictate, CleanupOptions(LanguageHint.English))
+        assertEquals(Prompts.DICTATE + "\nThe speaker is using English.", prompt)
+    }
+
+    @Test
+    fun systemPromptUrduAddsUrduScriptLine() {
+        val prompt = systemPrompt(Mode.Instruction, CleanupOptions(LanguageHint.Urdu))
+        assertEquals(Prompts.INSTRUCTION + "\nThe speaker is using Urdu; write in Urdu script.", prompt)
+    }
+
+    @Test
+    fun systemPromptRomanUrduReplacesUrduScriptLine() {
+        val prompt = systemPrompt(Mode.Dictate, CleanupOptions(LanguageHint.Urdu, romanUrdu = true))
+        assertTrue(prompt.endsWith("\nWrite Urdu in Roman (Latin) letters, not Urdu script."))
+        assertFalse(prompt.contains("write in Urdu script."))
+    }
+
+    @Test
+    fun systemPromptKeepsBaseRulesForEveryOption() {
+        for (language in LanguageHint.entries) {
+            for (roman in listOf(false, true)) {
+                val prompt = systemPrompt(Mode.Dictate, CleanupOptions(language, roman))
+                assertTrue(prompt.startsWith(Prompts.DICTATE), "$language roman=$roman")
+            }
+        }
     }
 }
