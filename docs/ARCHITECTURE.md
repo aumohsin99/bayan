@@ -5,6 +5,95 @@
 
 ---
 
+## 0. Diagrams
+
+### 0.1 System overview: how a voice message travels
+```mermaid
+flowchart LR
+    user(("You")) -->|"tap bubble, speak"| bubble
+
+    subgraph phone["Android phone (all your data stays here)"]
+        bubble["Floating bubble<br/>(overlay window)"]
+        a11y["Accessibility service<br/>finds the text box, types the text"]
+        rec["Recorder<br/>(foreground service)"]
+        store[("Local storage<br/>audio files + history DB")]
+        pipe["Processing pipeline<br/>(state machine)"]
+        whisper["On-device Whisper<br/>(optional download)"]
+        keys[("API keys<br/>encrypted with Android Keystore")]
+        theme["Theme system<br/>(app + bubble)"]
+        app["Voice App screens<br/>home cards, settings"]
+
+        bubble --> rec
+        rec -->|"audio saved every ~1 s"| store
+        rec --> pipe
+        pipe -->|"speech engine: on-device"| whisper
+        pipe -->|"text + status"| store
+        pipe -->|"insert text"| a11y
+        pipe -->|"copy"| clip["Clipboard"]
+        keys -.-> pipe
+        theme -.-> bubble
+        theme -.-> app
+        store --> app
+    end
+
+    pipe -->|"audio, user's own free key"| stt["Groq Whisper / Gemini<br/>(cloud speech-to-text)"]
+    pipe -->|"text only"| llm["Groq / Gemini LLM<br/>(cleanup, Hey bot)"]
+    a11y --> target["Text box in any app<br/>(WhatsApp, Gmail...)"]
+```
+
+### 0.2 Code layers and modules
+```mermaid
+flowchart TB
+    subgraph ui["UI layer (androidApp)"]
+        screens["Compose screens<br/>Home, Settings, Appearance, Setup wizard"]
+        overlay["Floating bubble overlay"]
+        services["Android services<br/>Accessibility, Recorder"]
+        vm["ViewModels (MVVM, one-way data flow)"]
+    end
+    subgraph domain["Domain layer (shared, Kotlin Multiplatform)"]
+        usecases["Use cases<br/>ProcessRecording, DetectHeyBot, TrimHistory, RecoverRecordings"]
+        sm["Recording state machine"]
+    end
+    subgraph data["Data layer (shared)"]
+        repos["Repositories<br/>History, Settings, Keys, Theme"]
+        providers["AI provider plug-ins (Strategy)<br/>Groq, Gemini, On-device, paid later"]
+        local[("Room DB, DataStore,<br/>audio files, Keystore")]
+    end
+    screens --> vm
+    overlay --> vm
+    services --> vm
+    vm --> usecases
+    usecases --> sm
+    usecases --> repos
+    usecases --> providers
+    repos --> local
+```
+
+### 0.3 Recording state machine (nothing is ever lost)
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Recording: tap bubble
+    Recording --> Saved: tap again (audio already on disk)
+    Saved --> Transcribing
+    Transcribing --> Formatting
+    Formatting --> Review: review setting on
+    Formatting --> Inserting: auto-insert (default)
+    Review --> Inserting: confirm
+    Inserting --> Done: typed + copied to clipboard
+    Done --> Idle
+    Transcribing --> Failed: no internet, bad key, limit
+    Formatting --> Failed
+    Failed --> Transcribing: Retry (unlimited) or one auto-retry
+    Failed --> NotProcessed: Discard
+    NotProcessed --> Transcribing: Process (from home screen)
+    NotProcessed --> Idle
+    Recording --> Recovered: crash or phone off
+    Recovered --> Transcribing: on next start
+```
+
+---
+
 ## 1. The big picture: three levels of "design"
 
 | Level | Question it answers | Example choices |

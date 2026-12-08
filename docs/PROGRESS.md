@@ -37,6 +37,7 @@
 - [x] Requirement: light + dark mode, follow device, sun/moon toggle (O42) (VN19)
 - [x] Requirement: failure UX on bubble: red !, Retry/Discard, "Not processed" in History (O43) (VN20)
 - [x] Requirement: home screen = recording cards with player, full transcript, Copy (O44) (VN21)
+- [x] Repo docs: polished README, CLAUDE.md (agent guide) + AGENTS.md, CONTRIBUTING.md, Mermaid architecture diagrams (VN24)
 - [x] Theme: Calm Teal default; Appearance settings + 4 themes with previews; theming rule (O45–O48) (VN23)
 - [ ] Write the LLM prompt for Dictate/Instruction (incl. self-corrections, fillers, paragraphs) and test it on samples
 - [ ] Write Accessibility disclosure / privacy text
@@ -85,6 +86,7 @@
 | Date | What happened |
 |------|---------------|
 | 2026-12-07 | VN1: Android app, iOS later; requirements-only phase. Docs created. |
+| 2026-12-08 | VN24: Added CLAUDE.md/AGENTS.md agent guide, CONTRIBUTING.md, architecture diagrams, and a portfolio-quality README. |
 | 2026-12-08 | VN23: Calm Teal chosen as default. Appearance settings configure app + bubble (mode, 4 color themes with light/dark preview, bubble color/size). Rule: everything uses the central theme. |
 | 2026-12-08 | VN22: Suggestions accepted (Fix button, history rule, process-later → clipboard). Auto-retry on but one automatic try max; background success → insert or clipboard + notification. |
 | 2026-12-08 | VN21: Home screen shows recordings as cards (player on top, full transcript below, Copy button) for reusing messages in any app. |
