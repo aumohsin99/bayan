@@ -136,6 +136,9 @@ class BubbleController(
     /** Called when the device switches between light and dark mode (FollowDevice). */
     fun onSystemThemeChanged() = applyTheme()
 
+    /** Passes the live mic level to the bubble's wave (see [BubbleView.setMicLevel]). */
+    fun setMicLevel(level: Float, silenced: Boolean) = bubbleView.setMicLevel(level, silenced)
+
     fun setState(next: BubbleState) {
         if (next == stateFlow.value) return
         doneJob?.cancel()

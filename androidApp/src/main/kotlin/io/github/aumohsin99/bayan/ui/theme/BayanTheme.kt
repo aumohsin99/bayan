@@ -16,7 +16,8 @@ import io.github.aumohsin99.bayan.theme.Themes
 /** Full token set for anything Material doesn't cover (bubble, recording state). O48. */
 val LocalPalette = staticCompositionLocalOf { Themes.get(Themes.Default).light }
 
-private fun Long.c() = Color(this.toULong().toLong() and 0xFFFFFFFFL)
+/** Converts an ARGB token from shared/theme into a Compose [Color]. */
+internal fun Long.c() = Color(this.toULong().toLong() and 0xFFFFFFFFL)
 
 /** Maps the shared tokens onto Material 3. No raw colors here: all come from shared/theme. */
 @Composable

@@ -8,6 +8,7 @@ import io.github.aumohsin99.bayan.data.MultiKeyValidator
 import io.github.aumohsin99.bayan.data.ProviderRegistry
 import io.github.aumohsin99.bayan.data.QuoteService
 import io.github.aumohsin99.bayan.data.androidHttpClient
+import io.github.aumohsin99.bayan.data.assemblyai.AssemblyAiSpeechToText
 import io.github.aumohsin99.bayan.data.gemini.GeminiSpeechToText
 import io.github.aumohsin99.bayan.data.gemini.GeminiTextCleanup
 import io.github.aumohsin99.bayan.data.groq.GroqSpeechToText
@@ -47,7 +48,12 @@ val appModule = module {
     // Strategy (CLAUDE.md rule 4): every provider is registered here; Settings picks which one runs.
     single {
         ProviderRegistry(
-            stt = listOf(GroqSpeechToText(get(), get()), OpenAiSpeechToText(get(), get()), GeminiSpeechToText(get(), get())),
+            stt = listOf(
+                GroqSpeechToText(get(), get()),
+                OpenAiSpeechToText(get(), get()),
+                GeminiSpeechToText(get(), get()),
+                AssemblyAiSpeechToText(get(), get()),
+            ),
             cleanup = listOf(GroqTextCleanup(get(), get()), OpenAiTextCleanup(get(), get()), GeminiTextCleanup(get(), get())),
         )
     }

@@ -62,6 +62,11 @@ class BubbleView(context: Context) : View(context) {
         typeface = Typeface.DEFAULT_BOLD
     }
     private val arcRect = RectF()
+
+    /** Live mic level 0..1 and whether Android muted the mic. Drives the wave while recording. */
+    private var micLevel = 0f
+    private var micSilenced = false
+    private val waveWeights = floatArrayOf(0.5f, 0.8f, 1f, 0.8f, 0.5f)
     private var pulse = 0f
     private var spin = 0f
     private var pulseAnimator: ValueAnimator? = null
@@ -70,6 +75,14 @@ class BubbleView(context: Context) : View(context) {
     init {
         // Software layer so the shadow layer renders on every device.
         setLayerType(LAYER_TYPE_SOFTWARE, null)
+    }
+
+    /** Called about every 100 ms while recording. A flat wave means no voice; red means Android muted the mic. */
+    fun setMicLevel(level: Float, silenced: Boolean) {
+        if (level == micLevel && silenced == micSilenced) return
+        micLevel = level
+        micSilenced = silenced
+        invalidate()
     }
 
     fun setVisual(next: Visual) {
@@ -167,7 +180,10 @@ class BubbleView(context: Context) : View(context) {
 
         when (visual) {
             Visual.Idle -> drawMic(canvas, cx, cy, r * 0.9f, c.onPrimary)
-            Visual.Recording -> drawText(canvas, elapsedText, cx, cy, 12f * density, c.onRecording)
+            Visual.Recording -> {
+                drawText(canvas, elapsedText, cx, cy - r * 0.22f, 11f * density, c.onRecording)
+                drawWave(canvas, cx, cy + r * 0.38f, r * 0.55f, c)
+            }
             Visual.Processing -> drawSpinner(canvas, cx, cy, r * 0.5f, c.onPrimary)
             Visual.Failed -> drawText(canvas, "!", cx, cy, r * 1.25f, c.error)
             Visual.Done -> drawCheck(canvas, cx, cy, r * 0.5f, c.onPrimary)
@@ -192,6 +208,20 @@ class BubbleView(context: Context) : View(context) {
         canvas.drawArc(arcRect, 0f, 180f, false, strokePaint)
         canvas.drawLine(cx, cy + s * 0.3f, cx, cy + s * 0.42f, strokePaint)
         canvas.drawLine(cx - s * 0.14f, cy + s * 0.42f, cx + s * 0.14f, cy + s * 0.42f, strokePaint)
+    }
+
+    /** Five bars around the centre line. Heights follow the mic level; with no voice they stay flat. */
+    private fun drawWave(canvas: Canvas, cx: Float, cy: Float, halfWidth: Float, c: BubbleColors) {
+        strokePaint.color = if (micSilenced) c.error else c.onRecording
+        strokePaint.strokeWidth = 2f * density
+        val gain = (micLevel * 2.5f).coerceIn(0f, 1f)
+        val maxHalfHeight = 4f * density
+        val step = halfWidth * 2f / (waveWeights.size - 1)
+        waveWeights.forEachIndexed { i, weight ->
+            val x = cx - halfWidth + step * i
+            val h = if (micSilenced) 0f else gain * weight * maxHalfHeight
+            canvas.drawLine(x, cy - h, x, cy + h, strokePaint)
+        }
     }
 
     private fun drawSpinner(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {

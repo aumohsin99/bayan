@@ -1,5 +1,6 @@
 package io.github.aumohsin99.bayan.data
 
+import io.github.aumohsin99.bayan.data.assemblyai.ASSEMBLYAI_BASE_URL
 import io.github.aumohsin99.bayan.data.gemini.GEMINI_KEY_HEADER
 import io.github.aumohsin99.bayan.data.gemini.GEMINI_MODELS_URL
 import io.github.aumohsin99.bayan.data.groq.GROQ_BASE_URL
@@ -32,6 +33,10 @@ class MultiKeyValidator(private val http: HttpClient) : KeyValidator {
                 }
                 ProviderId.Gemini -> http.get(GEMINI_MODELS_URL) {
                     header(GEMINI_KEY_HEADER, key)
+                }
+                // Lists one transcript: a cheap call that only checks the key (AssemblyAI has no "models" list).
+                ProviderId.AssemblyAi -> http.get("$ASSEMBLYAI_BASE_URL/transcript?limit=1") {
+                    header(HttpHeaders.Authorization, key)
                 }
             }
             val status = response.status.value
