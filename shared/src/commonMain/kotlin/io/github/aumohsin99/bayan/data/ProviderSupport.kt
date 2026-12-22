@@ -20,7 +20,7 @@ internal const val ERROR_BODY_MAX_CHARS = 300
 internal fun providerError(provider: ProviderId, status: Int, body: String): ProviderError {
     val keyRejected = when (provider) {
         ProviderId.Gemini -> status == 401 || status == 403 || (status == 400 && body.contains("API key not valid"))
-        ProviderId.Groq, ProviderId.OpenAI -> status == 401
+        ProviderId.Groq, ProviderId.OpenAI, ProviderId.AssemblyAi -> status == 401
     }
     return when {
         keyRejected -> ProviderError.InvalidKey()

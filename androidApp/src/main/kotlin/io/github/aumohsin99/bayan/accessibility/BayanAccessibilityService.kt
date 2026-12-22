@@ -98,6 +98,10 @@ class BayanAccessibilityService : AccessibilityService(), KoinComponent {
         newScope.launch {
             bubble.state.collect { refreshVisibility() }
         }
+        // Live mic level drives the wave inside the bubble while recording.
+        newScope.launch {
+            RecorderService.mic.collect { bubble.setMicLevel(it.level, it.silencedBySystem) }
+        }
         // Map recorder + latest recording to the bubble state.
         newScope.launch {
             combine(RecorderService.state, recordings.observeAll()) { rec, all -> bubbleFor(rec, all) }

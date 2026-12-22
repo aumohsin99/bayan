@@ -32,6 +32,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -60,6 +62,8 @@ import io.github.aumohsin99.bayan.domain.ProviderId
 import io.github.aumohsin99.bayan.theme.ThemeMode
 import io.github.aumohsin99.bayan.theme.ThemeRepository
 import io.github.aumohsin99.bayan.theme.Themes
+import io.github.aumohsin99.bayan.ui.theme.LocalPalette
+import io.github.aumohsin99.bayan.ui.theme.c
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -127,6 +131,7 @@ private fun SpeechToTextSection(
             "The engine that turns what you say into text. Its key is needed under API keys below.",
         )
         ProviderPicker(
+            providers = ProviderId.entries,
             selected = settings.speechProvider,
             enabled = true,
             keyStates = keyStates,
@@ -150,6 +155,7 @@ private fun CleanupSection(
             onCheckedChange = { on -> viewModel.updateSettings { it.copy(cleanupEnabled = on) } },
         )
         ProviderPicker(
+            providers = ProviderId.entries.filter { it.canClean },
             selected = settings.cleanupProvider,
             enabled = settings.cleanupEnabled,
             keyStates = keyStates,
@@ -250,13 +256,14 @@ private fun HistorySizeRow(limit: Int, onChange: (Int) -> Unit) {
 
 @Composable
 private fun ProviderPicker(
+    providers: List<ProviderId>,
     selected: ProviderId,
     enabled: Boolean,
     keyStates: Map<ProviderId, ApiKeyState>,
     onSelect: (ProviderId) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ProviderId.entries.forEach { provider ->
+        providers.forEach { provider ->
             RadioOption(
                 title = provider.label,
                 explanation = provider.explanation(),
@@ -266,8 +273,15 @@ private fun ProviderPicker(
                 onClick = { onSelect(provider) },
             )
         }
+        // Each step uses only the key of the provider picked here. Other saved keys are not used.
         val hasKey = keyStates[selected]?.hasKey == true
-        if (enabled && !hasKey) {
+        if (enabled && hasKey) {
+            Text(
+                "In use: ${selected.label}. Only its key is used for this step.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (enabled) {
             Text(
                 "No ${selected.name} key saved yet. Add it under API keys below.",
                 style = MaterialTheme.typography.bodySmall,
@@ -334,14 +348,37 @@ private fun SwitchRow(
             Text(explanation, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            colors = switchColors(),
+        )
     }
+}
+
+/**
+ * Toggle colours from the theme palette. Off = a visible track with a strong outline and a
+ * bright thumb, so the switch reads clearly in light and dark mode. On = the theme's primary colour.
+ */
+@Composable
+private fun switchColors(): SwitchColors {
+    val p = LocalPalette.current
+    return SwitchDefaults.colors(
+        checkedThumbColor = p.onPrimary.c(),
+        checkedTrackColor = p.primary.c(),
+        checkedBorderColor = p.primary.c(),
+        uncheckedThumbColor = p.text.c(),
+        uncheckedTrackColor = p.subtle.c(),
+        uncheckedBorderColor = p.textMuted.c(),
+    )
 }
 
 private fun ProviderId.explanation(): String = when (this) {
     ProviderId.Groq -> "Free tier, very fast, good English and Urdu."
     ProviderId.OpenAI -> "Paid per minute, high quality."
     ProviderId.Gemini -> "Free tier, also understands audio directly."
+    ProviderId.AssemblyAi -> "Speech only. New accounts get free credit. Handles English and Urdu."
 }
 
 private fun LanguageHint.explanation(): String = when (this) {

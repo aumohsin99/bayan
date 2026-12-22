@@ -16,9 +16,12 @@ import io.github.aumohsin99.bayan.domain.RecordingRepository
 import io.github.aumohsin99.bayan.domain.RecordingStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -35,6 +38,9 @@ sealed class RecorderState {
     data class Recording(val id: String, val startedAtMillis: Long) : RecorderState()
 }
 
+/** Live microphone reading: [level] is 0..1 (loudest sound lately); [silencedBySystem] = Android muted the mic. */
+data class MicLevel(val level: Float = 0f, val silencedBySystem: Boolean = false)
+
 /**
  * Foreground service (microphone type) that records audio. The history entry is written
  * before the mic opens (O36), so a recording is never lost because of a later failure.
@@ -48,6 +54,9 @@ class RecorderService : LifecycleService(), KoinComponent {
     private val opLock = Mutex()
     private var recorder: AudioRecorder? = null
     private var currentId: String? = null
+    private var meterJob: Job? = null
+    private var peak = 0
+    private var mutedDuringRecording = false
 
     override fun onCreate() {
         super.onCreate()
@@ -96,6 +105,9 @@ class RecorderService : LifecycleService(), KoinComponent {
                     withContext(Dispatchers.IO) { audio.start(file) }
                     recorder = audio
                     currentId = id
+                    peak = 0
+                    mutedDuringRecording = false
+                    startMetering(audio)
                     _state.value = RecorderState.Recording(id, startedAt)
                 } catch (e: Exception) {
                     // The mic never opened, so no audio exists. Remove the empty entry and stop.
@@ -113,15 +125,28 @@ class RecorderService : LifecycleService(), KoinComponent {
                 val audio = recorder
                 if (id != null && audio != null) {
                     val durationMillis = withContext(Dispatchers.IO) { audio.stop() }
+                    stopMetering()
                     recorder = null
                     currentId = null
+                    val silenceReason = silenceReason(durationMillis)
                     repository.get(id)?.let {
-                        repository.upsert(
-                            it.copy(status = RecordingStatus.Saved, durationMillis = durationMillis),
-                        )
+                        if (silenceReason == null) {
+                            repository.upsert(
+                                it.copy(status = RecordingStatus.Saved, durationMillis = durationMillis),
+                            )
+                        } else {
+                            // The audio is kept (O36), but nothing is sent to the AI for silence.
+                            repository.upsert(
+                                it.copy(
+                                    status = RecordingStatus.Failed,
+                                    durationMillis = durationMillis,
+                                    errorMessage = silenceReason,
+                                ),
+                            )
+                        }
                     }
                     _state.value = RecorderState.Idle
-                    events.onSaved(id)
+                    if (silenceReason == null) events.onSaved(id)
                 }
                 stopSelf()
             }
@@ -134,6 +159,7 @@ class RecorderService : LifecycleService(), KoinComponent {
                 val id = currentId
                 if (id != null) {
                     withContext(Dispatchers.IO) { recorder?.stop() }
+                    stopMetering()
                     recorder = null
                     currentId = null
                     _state.value = RecorderState.Idle
@@ -144,6 +170,34 @@ class RecorderService : LifecycleService(), KoinComponent {
                 stopSelf()
             }
         }
+    }
+
+    /** Samples the mic every 100 ms for the bubble and remembers the loudest sound and any system mute. */
+    private fun startMetering(audio: AudioRecorder) {
+        meterJob?.cancel()
+        meterJob = scope.launch {
+            while (isActive) {
+                val sample = audio.peakSinceLastCall()
+                peak = maxOf(peak, sample)
+                val muted = audio.isSilencedBySystem()
+                if (muted) mutedDuringRecording = true
+                _mic.value = MicLevel((sample / MAX_AMPLITUDE).coerceIn(0f, 1f), muted)
+                delay(METER_INTERVAL_MILLIS)
+            }
+        }
+    }
+
+    private fun stopMetering() {
+        meterJob?.cancel()
+        meterJob = null
+        _mic.value = MicLevel()
+    }
+
+    /** Why this recording must not go to the AI, or null when it has speech in it. */
+    private fun silenceReason(durationMillis: Long): String? = when {
+        mutedDuringRecording -> MUTED_BY_ANDROID_MESSAGE
+        durationMillis >= MIN_JUDGED_MILLIS && peak < SILENCE_PEAK -> SILENT_MESSAGE
+        else -> null
     }
 
     private fun promoteToForeground() {
@@ -186,10 +240,33 @@ class RecorderService : LifecycleService(), KoinComponent {
         private const val CHANNEL_ID = "recording"
         private const val NOTIFICATION_ID = 1001
 
+        /** Peak below this (of 32767) counts as silence: about -44 dB. */
+        private const val SILENCE_PEAK = 200
+
+        /** Silence is only judged for recordings at least this long, so a quick tap is not flagged. */
+        private const val MIN_JUDGED_MILLIS = 1_000L
+
+        /** How often the mic level is sampled for the bubble's wave. */
+        private const val METER_INTERVAL_MILLIS = 100L
+
+        /** Largest value MediaRecorder.getMaxAmplitude() can return (16-bit audio). */
+        private const val MAX_AMPLITUDE = 32767f
+
+        const val SILENT_MESSAGE =
+            "Bayan heard no sound. Check that the microphone is not muted, speak closer to the phone, and record again."
+        const val MUTED_BY_ANDROID_MESSAGE =
+            "Android muted the microphone for Bayan during this recording, usually because another app is using it. " +
+                "Close that app and record again."
+
         private val _state = MutableStateFlow<RecorderState>(RecorderState.Idle)
 
         /** Current recorder state, for the bubble. */
         val state: StateFlow<RecorderState> = _state.asStateFlow()
+
+        private val _mic = MutableStateFlow(MicLevel())
+
+        /** Live mic level for the bubble's wave. [MicLevel.silencedBySystem] is true when Android muted the mic. */
+        val mic: StateFlow<MicLevel> = _mic.asStateFlow()
 
         fun start(context: Context) = send(context, ACTION_START)
 

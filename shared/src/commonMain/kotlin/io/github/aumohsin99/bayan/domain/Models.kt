@@ -34,10 +34,12 @@ data class Recording(
 )
 
 /** AI services the user can pick (bring your own key, O41). [keyUrl] is where to create a key. */
-enum class ProviderId(val label: String, val keyUrl: String) {
+enum class ProviderId(val label: String, val keyUrl: String, val canClean: Boolean = true) {
     Groq("Groq (free tier, fast)", "https://console.groq.com/keys"),
     OpenAI("OpenAI (paid)", "https://platform.openai.com/api-keys"),
     Gemini("Google Gemini (free tier)", "https://aistudio.google.com/app/apikey"),
+    /** Speech to text only: its LLM gateway needs a funded balance, so it is not offered for cleanup. */
+    AssemblyAi("AssemblyAI (speech only, free credit)", "https://www.assemblyai.com/dashboard/signup", canClean = false),
 }
 
 sealed class ProviderError(message: String) : Exception(message) {
