@@ -46,7 +46,7 @@ class TextInserter(context: Context) : TextSink {
             val current = existingUserText(
                 text = node.text?.toString(),
                 showingHint = showingHint,
-                hint = hint?.toString(),
+                hint = hint?.toString() ?: knownPlaceholderFor(node.packageName?.toString()),
                 contentDescription = node.contentDescription?.toString(),
                 selectionStart = node.textSelectionStart,
                 selectionEnd = node.textSelectionEnd,
@@ -88,6 +88,15 @@ class TextInserter(context: Context) : TextSink {
 }
 
 /**
+ * Placeholder text of apps that report an empty box as its text, with no hint and no label
+ * (seen on WhatsApp: text "Message", selection unknown). Only these exact apps are listed.
+ */
+internal fun knownPlaceholderFor(packageName: String?): String? = when (packageName) {
+    "com.whatsapp" -> "Message"
+    else -> null
+}
+
+/**
  * The text the user really typed in the focused box, or "" when the box only shows its
  * placeholder. Without this, inserting into an empty WhatsApp box produced "Message<your text>".
  */
@@ -101,10 +110,12 @@ internal fun existingUserText(
 ): String {
     if (text.isNullOrEmpty() || showingHint) return ""
     val t = text.trim()
-    // Only when the cursor is at the very start (or unknown), as in an empty box. Typed text
-    // normally has the cursor after it, so real text that happens to match is never dropped.
+    // The hint is the box's grey placeholder. WhatsApp reports its empty box as the hint
+    // ("Message") with the cursor after it, so when the whole text is the hint, it is empty.
+    // The content description can mirror typed text, so it still needs the cursor at the start.
     val cursorAtStart = selectionStart <= 0 && selectionEnd <= 0
-    val matchesPlaceholder = listOf(hint, contentDescription).any { !it.isNullOrBlank() && it.trim().equals(t, ignoreCase = true) }
-    val isPlaceholder = cursorAtStart && matchesPlaceholder
-    return if (isPlaceholder) "" else text
+    val isHint = !hint.isNullOrBlank() && hint.trim().equals(t, ignoreCase = true)
+    val isLabel = cursorAtStart && !contentDescription.isNullOrBlank() &&
+        contentDescription.trim().equals(t, ignoreCase = true)
+    return if (isHint || isLabel) "" else text
 }

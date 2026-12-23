@@ -30,8 +30,24 @@ class ExistingUserTextTest {
         assertEquals("Meet at 5", existingUserText("Meet at 5", showingHint = false, hint = null, contentDescription = "Meet at 5", selectionStart = 9, selectionEnd = 9))
     }
 
-    @Test fun userTypedTheSameWordAsTheHint_cursorAfterIt_isKept() {
-        assertEquals("Message", existingUserText("Message", showingHint = false, hint = "Message", contentDescription = null, selectionStart = 7, selectionEnd = 7))
+    @Test fun whatsappEmptyBoxReportedAsHint_cursorAfterIt_isTreatedAsEmpty() {
+        // Field reports only the hint as its text, cursor after it: must not be kept.
+        assertEquals("", existingUserText("Message", showingHint = false, hint = "Message", contentDescription = null, selectionStart = 7, selectionEnd = 7))
+    }
+
+    @Test fun whatsappEmptyBoxWithNoHintOrLabel_isTreatedAsEmptyThroughKnownPlaceholder() {
+        // WhatsApp reports text "Message" with no hint, no label and unknown selection (log, 2026-12-23).
+        val hint = knownPlaceholderFor("com.whatsapp")
+        assertEquals("", existingUserText("Message", showingHint = false, hint = hint, contentDescription = null))
+    }
+
+    @Test fun otherAppsHaveNoKnownPlaceholder() {
+        assertEquals(null, knownPlaceholderFor("com.example.other"))
+    }
+
+    @Test fun labelMatchingTypedText_cursorAfterIt_isKept() {
+        // A label that mirrors typed text: the cursor is after it, so it is kept.
+        assertEquals("Message", existingUserText("Message", showingHint = false, hint = null, contentDescription = "Message", selectionStart = 7, selectionEnd = 7))
     }
 
     @Test fun placeholderWithCursorAtStart_isTreatedAsEmpty() {

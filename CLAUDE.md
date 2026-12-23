@@ -8,6 +8,7 @@ Bayan is an open-source (GPL-3.0) Android app, iOS later. A floating bubble appe
 **Current status: building the MVP.** Follow [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md); check [docs/PROGRESS.md](docs/PROGRESS.md) for what is done and what is next.
 
 ## Read these first
+0. [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): the plain list of what must keep working. Before every change, merge or new feature, check the change against it and do not break a MUST item.
 1. [docs/RUNBOOK.md](docs/RUNBOOK.md): the source of truth. Objectives **O1–O48** (§1), modes, settings, reliability rules (§2b), decisions log, open questions.
 2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagrams, layers, patterns, tech stack, theming rules.
 3. [docs/PROGRESS.md](docs/PROGRESS.md): current phase and to-do list.
